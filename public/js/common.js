@@ -61,13 +61,13 @@ function ic(name, size = 20, cls = '') {
 }
 
 // شعار حصّة (A): ساعة إيقاف جواها علامة صح — الوقت + الحضور
-const LOGO_PATHS = `<rect x="84" y="26" width="32" height="16" rx="8" fill="#fff"/><rect x="94" y="38" width="12" height="14" rx="3" fill="#fff"/>
-  <path d="M150 74 A60 60 0 1 1 128 55" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/><circle cx="146" cy="64" r="7.5" fill="#ffd27a"/>
-  <path d="M74 112 L94 132 L132 92" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`;
+const LOGO_PATHS = `<g style="fill:var(--logo-ink,#fff);stroke:var(--logo-ink,#fff)"><rect x="84" y="26" width="32" height="16" rx="8" stroke="none"/><rect x="94" y="38" width="12" height="14" rx="3" stroke="none"/>
+  <path d="M150 74 A60 60 0 1 1 128 55" style="fill:none" stroke-width="15" stroke-linecap="round"/>
+  <path d="M74 112 L94 132 L132 92" style="fill:none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="146" cy="64" r="7.5" style="fill:var(--logo-dot,#ffd27a)"/>`;
 let logoSeq = 0;
 function logoMark(size = 34) {
   const id = 'lg' + (++logoSeq);
-  return `<svg width="${size}" height="${size}" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset=".55" stop-color="#4f8bff"/><stop offset="1" stop-color="#22c5a9"/></linearGradient></defs>
+  return `<svg width="${size}" height="${size}" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--logo-1,#7c6cff)"/><stop offset=".55" style="stop-color:var(--logo-2,#4f8bff)"/><stop offset="1" style="stop-color:var(--logo-3,#22c5a9)"/></linearGradient></defs>
   <rect width="200" height="200" rx="52" fill="url(#${id})"/>${LOGO_PATHS}</svg>`;
 }
 const brand = (size) => `<span class="brand">${logoMark(size)}<span>حصّة</span></span>`;

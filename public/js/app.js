@@ -9,6 +9,7 @@ function applyChartTheme() {
   Chart.defaults.font.family = "'IBM Plex Sans Arabic', sans-serif";
   Chart.defaults.color = cssVar('--muted');
   Chart.defaults.borderColor = cssVar('--line');
+  Object.assign(C, { brand: cssVar('--c1'), brand2: cssVar('--c1b'), accent: cssVar('--c2') });
 }
 applyChartTheme();
 addEventListener('themechange', () => { applyChartTheme(); route(); });
@@ -153,12 +154,12 @@ const VIEWS = {
       </div>`;
     chart(document.getElementById('cAtt'), { type: 'bar', data: {
       labels: s.days.map(d => new Date(d.date).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })),
-      datasets: [{ label: 'حاضر', data: s.days.map(d => d.present), backgroundColor: c => gradFill(c, '#2fd8bb', '#12a89a'), borderRadius: 8, borderSkipped: false },
+      datasets: [{ label: 'حاضر', data: s.days.map(d => d.present), backgroundColor: c => gradFill(c, cssVar('--c1b'), cssVar('--c1')), borderRadius: 8, borderSkipped: false },
                  { label: 'غايب', data: s.days.map(d => d.absent), backgroundColor: C.bad, borderRadius: 8, borderSkipped: false }] },
       options: { scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: cssVar('--line') } } } } });
     chart(document.getElementById('cMoney'), { type: 'bar', data: {
       labels: s.months.map(m => new Date(m.month + '-01').toLocaleDateString('ar-EG', { month: 'short' })),
-      datasets: [{ label: 'الدخل', data: s.months.map(m => m.income), backgroundColor: c => gradFill(c, '#7c6cff', '#4f8bff'), borderRadius: 8, borderSkipped: false, maxBarThickness: 34 },
+      datasets: [{ label: 'الدخل', data: s.months.map(m => m.income), backgroundColor: c => gradFill(c, cssVar('--c3'), cssVar('--c2')), borderRadius: 8, borderSkipped: false, maxBarThickness: 34 },
                  { label: 'المصاريف', data: s.months.map(m => m.expenses), backgroundColor: C.warn, borderRadius: 8, borderSkipped: false, maxBarThickness: 34 }] },
       options: { scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: cssVar('--line') } } } } });
   },

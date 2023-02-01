@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حصّة — لوحة التحكم</title>
 <meta name="theme-color" content="#0d1121">
-<script>try{const t=localStorage.getItem('hessa_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const d=document.documentElement,q=new URLSearchParams(location.search),t=q.get('theme')||localStorage.getItem('hessa_theme'),p=q.get('palette')||localStorage.getItem('hessa_palette');if(t)d.dataset.theme=t;if(p)d.dataset.palette=p;if(q.get('still'))d.classList.add('still')}catch(e){}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
