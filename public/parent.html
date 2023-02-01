@@ -12,6 +12,12 @@
   .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
   .logo { font-size: 24px; font-weight: 800; } .logo span { color: var(--brand-2); }
   .login { max-width: 420px; margin: 40px auto; }
+  .kids { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kid { cursor: pointer; border: 2px solid var(--line); transition: .15s; }
+  .kid:hover { border-color: var(--brand-2); }
+  .kid.on { border-color: var(--brand); background: var(--brand-soft); }
+  .kid h4 { margin: 0; }
+  .kid .stats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -25,12 +31,14 @@
 <script>
 const $v = document.getElementById('view');
 if (window.Chart) { Chart.defaults.font.family = 'Cairo'; Chart.defaults.plugins.legend.rtl = true; Chart.defaults.plugins.legend.textDirection = 'rtl'; }
+let KIDS = [], current = null, charts = [];
+const chatHistory = {}; // لكل اختيار (ولد معين أو "الكل") محادثة لوحده
 
 function showLogin() {
-  $v.innerHTML = `<div class="card login"><h3>متابعة ابنك</h3>
-    <p class="muted small">ادخل بكود الطالب (بتاخده من المدرس أو السكرتارية) ورقم موبايلك المسجّل عند المدرس.</p>
-    <form><div class="field"><label>كود الطالب</label><input name="code" placeholder="S123456" required></div>
-    <div class="field"><label>رقم موبايل ولي الأمر</label><input name="parentPhone" inputmode="tel" required></div>
+  document.getElementById('out').classList.add('hidden');
+  $v.innerHTML = `<div class="card login"><h3>متابعة ولادك</h3>
+    <p class="muted small">اكتب رقم موبايلك المسجّل عند المدرس، وهتشوف بيانات كل ولادك مرة واحدة.</p>
+    <form><div class="field"><label>رقم موبايل ولي الأمر</label><input name="parentPhone" inputmode="tel" placeholder="01xxxxxxxxx" required autofocus></div>
     <button class="btn" style="width:100%">دخول</button></form></div>`;
   const f = $v.querySelector('form');
   f.onsubmit = e => { e.preventDefault(); withBusy(f.querySelector('button'), async () => {
@@ -38,52 +46,101 @@ function showLogin() {
 }
 
 async function load() {
-  let d;
-  try { d = await api('/parent/child'); } catch (e) { setToken(null); if (e.status !== 401) toast(e.message, true); return showLogin(); }
+  try { KIDS = (await api('/parent/children')).children; }
+  catch (e) { setToken(null); if (e.status !== 401) toast(e.message, true); return showLogin(); }
   document.getElementById('out').classList.remove('hidden');
-  const a = d.attendance, g = d.grades;
+  if (!KIDS.find(k => k.id === current)) current = KIDS[0]?.id;
+  render();
+}
+
+const attBadge = s => ({ present: '<span class="badge ok">حاضر</span>', late: '<span class="badge warn">متأخر</span>', absent: '<span class="badge bad">غايب</span>' }[s]);
+const pct = v => v === null || v === undefined ? '—' : v + '%';
+
+function render() {
+  charts.splice(0).forEach(c => c.destroy());
+  const anyAi = KIDS.some(k => k.ai);
+  const d = KIDS.find(k => k.id === current);
   $v.innerHTML = `
+    <h3>ولادك (${KIDS.length})</h3>
+    <div class="kids">${KIDS.map(k => `
+      <div class="card kid ${k.id === current ? 'on' : ''}" data-id="${k.id}">
+        <h4>${esc(k.student.name)}</h4>
+        <div class="small muted">أ/ ${esc(k.teacher.name)}${k.teacher.subject ? ' — ' + esc(k.teacher.subject) : ''}</div>
+        <div class="stats"><span class="badge">حضور ${pct(k.attendance.rate)}</span>
+          ${k.grades ? `<span class="badge">امتحانات ${pct(k.grades.examAvg)}</span>` : ''}
+          ${k.payments.paidThisMonth ? '<span class="badge ok">دفع الشهر</span>' : '<span class="badge bad">لسه مدفعش</span>'}</div>
+      </div>`).join('')}</div>
+    ${anyAi ? aiBox() : ''}
+    <div id="detail">${detail(d)}</div>`;
+  $v.querySelectorAll('.kid').forEach(el => el.onclick = () => { current = el.dataset.id; render(); });
+  drawCharts(d);
+  if (anyAi) wireAi();
+}
+
+function detail(d) {
+  const a = d.attendance, g = d.grades;
+  const pays = `<table>${d.payments.list.map(p => `<tr><td>${p.date}</td><td>شهر ${p.month}</td><td>${money(p.amount)}</td></tr>`).join('') || '<tr><td class="empty">مفيش</td></tr>'}</table>`;
+  return `
     <div class="card" style="margin-bottom:14px"><h2 style="margin:0">${esc(d.student.name)}</h2>
       <div class="muted">مع أ/ ${esc(d.teacher.name)} ${d.teacher.subject ? '— ' + esc(d.teacher.subject) : ''} · ${esc(d.group?.name || '')} ${d.group?.schedule ? '(' + esc(d.group.schedule) + ')' : ''}</div></div>
     <div class="grid g4">
-      <div class="card kpi"><div class="l">نسبة الحضور</div><div class="v">${a.rate ?? '—'}${a.rate !== null ? '%' : ''}</div><div class="small muted">${a.absent} غياب من ${a.total} حصة</div></div>
-      ${g ? `<div class="card kpi"><div class="l">متوسط الامتحانات</div><div class="v">${g.examAvg ?? '—'}${g.examAvg !== null ? '%' : ''}</div></div>
-      <div class="card kpi"><div class="l">متوسط التسميع</div><div class="v">${g.recitationAvg ?? '—'}${g.recitationAvg !== null ? '%' : ''}</div></div>` : ''}
+      <div class="card kpi"><div class="l">نسبة الحضور</div><div class="v">${pct(a.rate)}</div><div class="small muted">${a.absent} غياب من ${a.total} حصة</div></div>
+      ${g ? `<div class="card kpi"><div class="l">متوسط الامتحانات</div><div class="v">${pct(g.examAvg)}</div></div>
+      <div class="card kpi"><div class="l">متوسط التسميع</div><div class="v">${pct(g.recitationAvg)}</div></div>` : ''}
       <div class="card kpi"><div class="l">اشتراك الشهر</div><div class="v" style="font-size:20px">${d.payments.paidThisMonth ? '<span class="badge ok">مدفوع</span>' : '<span class="badge bad">لسه</span>'}</div></div>
     </div>
-    ${d.ai ? `<div class="card" style="margin-top:14px"><h3>🤖 مساعدك عشان تفهم ابنك وتطوره</h3>
-      <div class="chips">${['حلل مستوى ابني وقولي أطوره إزاي', 'إزاي أنظمله وقت المذاكرة؟', 'ليه ممكن يكون بيغيب؟', 'أشجعه إزاي من غير ضغط؟'].map(q => `<button class="chip">${q}</button>`).join('')}</div>
-      <div class="chat" style="height:auto"><div class="msgs" id="msgs" style="max-height:420px"></div>
-      <form id="fq"><input id="q" placeholder="اسأل عن ابنك..." autocomplete="off"><button class="btn accent">إرسال</button></form></div></div>` : ''}
     <div class="grid g2" style="margin-top:14px">
       <div class="card"><h4>الحضور</h4><div class="chart-box"><canvas id="cA"></canvas></div></div>
-      ${g ? '<div class="card"><h4>الدرجات عبر الوقت</h4><div class="chart-box"><canvas id="cG"></canvas></div></div>' : ''}
+      ${g ? '<div class="card"><h4>الدرجات عبر الوقت</h4><div class="chart-box"><canvas id="cG"></canvas></div></div>' : `<div class="card"><h4>المدفوعات</h4>${pays}</div>`}
     </div>
     <div class="grid g2" style="margin-top:14px">
-      <div class="card"><h4>آخر الحصص</h4><table>${a.list.slice(-15).reverse().map(x => `<tr><td>${x.date}</td><td>${{ present: '<span class="badge ok">حاضر</span>', late: '<span class="badge warn">متأخر</span>', absent: '<span class="badge bad">غايب</span>' }[x.status]}</td></tr>`).join('') || '<tr><td class="empty">مفيش</td></tr>'}</table></div>
-      ${g ? `<div class="card"><h4>الدرجات</h4><table>${g.list.slice().reverse().map(x => `<tr><td>${x.date}</td><td>${x.type === 'exam' ? 'امتحان' : 'تسميع'}: ${esc(x.title)}</td><td>${x.score}/${x.max}</td><td>${pctBadge(x.pct)}</td></tr>`).join('') || '<tr><td class="empty">مفيش</td></tr>'}</table></div>`
-      : `<div class="card"><h4>المدفوعات</h4><table>${d.payments.list.map(p => `<tr><td>${p.date}</td><td>شهر ${p.month}</td><td>${money(p.amount)}</td></tr>`).join('') || '<tr><td class="empty">مفيش</td></tr>'}</table></div>`}
+      <div class="card"><h4>آخر الحصص</h4><table>${a.list.slice(-15).reverse().map(x => `<tr><td>${x.date}</td><td>${attBadge(x.status)}</td></tr>`).join('') || '<tr><td class="empty">مفيش</td></tr>'}</table></div>
+      ${g ? `<div class="card"><h4>الدرجات</h4><table>${g.list.slice().reverse().map(x => `<tr><td>${x.date}</td><td>${x.type === 'exam' ? 'امتحان' : 'تسميع'}: ${esc(x.title)}</td><td>${x.score}/${x.max}</td><td>${pctBadge(x.pct)}</td></tr>`).join('') || '<tr><td class="empty">مفيش</td></tr>'}</table></div>` : ''}
     </div>
-    ${g ? `<div class="card" style="margin-top:14px"><h4>المدفوعات</h4><table>${d.payments.list.map(p => `<tr><td>${p.date}</td><td>شهر ${p.month}</td><td>${money(p.amount)}</td></tr>`).join('') || '<tr><td class="empty">مفيش</td></tr>'}</table></div>` : ''}`;
+    ${g ? `<div class="card" style="margin-top:14px"><h4>المدفوعات</h4>${pays}</div>` : ''}`;
+}
 
-  new Chart(document.getElementById('cA'), { type: 'doughnut', options: { maintainAspectRatio: false },
-    data: { labels: ['حاضر', 'متأخر', 'غايب'], datasets: [{ data: [a.present, a.late, a.absent], backgroundColor: ['#16a34a', '#d97706', '#dc2626'] }] } });
+function drawCharts(d) {
+  const a = d.attendance, g = d.grades;
+  charts.push(new Chart(document.getElementById('cA'), { type: 'doughnut', options: { maintainAspectRatio: false },
+    data: { labels: ['حاضر', 'متأخر', 'غايب'], datasets: [{ data: [a.present, a.late, a.absent], backgroundColor: ['#16a34a', '#d97706', '#dc2626'] }] } }));
   if (g) {
     const labels = [...new Set(g.list.map(x => x.date))].sort();
     const ser = t => labels.map(dt => g.list.find(x => x.date === dt && x.type === t)?.pct ?? null);
-    new Chart(document.getElementById('cG'), { type: 'line', options: { maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } },
+    charts.push(new Chart(document.getElementById('cG'), { type: 'line', options: { maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } },
       data: { labels, datasets: [{ label: 'امتحانات %', data: ser('exam'), borderColor: '#0f766e', spanGaps: true, tension: .3 },
-        { label: 'تسميع %', data: ser('recitation'), borderColor: '#6d28d9', spanGaps: true, tension: .3 }] } });
+        { label: 'تسميع %', data: ser('recitation'), borderColor: '#6d28d9', spanGaps: true, tension: .3 }] } }));
   }
-  if (d.ai) {
-    const box = document.getElementById('msgs'), history = [];
-    const add = (role, t) => { const el = document.createElement('div'); el.className = 'msg ' + role; el.innerHTML = role === 'assistant' ? md(t) : esc(t); box.appendChild(el); box.scrollTop = box.scrollHeight; return el; };
-    const send = async q => { if (!q.trim()) return; add('user', q); const w = add('assistant', '... بيفكر');
-      try { const r = await api('/parent/ai', { method: 'POST', body: { message: q, history } }); w.innerHTML = md(r.reply); history.push({ role: 'user', text: q }, { role: 'assistant', text: r.reply }); }
-      catch (e) { w.innerHTML = '⚠️ ' + esc(e.message); } };
-    document.querySelectorAll('.chip').forEach(c => c.onclick = () => send(c.textContent));
-    document.getElementById('fq').onsubmit = e => { e.preventDefault(); const q = document.getElementById('q'); send(q.value); q.value = ''; };
-  }
+}
+
+function aiBox() {
+  const aiKids = KIDS.filter(k => k.ai);
+  return `<div class="card" style="margin-bottom:14px"><h3>🤖 مساعدك عشان تفهم ولادك وتطورهم</h3>
+    <div class="field" style="max-width:320px"><label>اسأل عن</label><select id="aiWho">
+      ${aiKids.length > 1 ? '<option value="">كل ولادي</option>' : ''}
+      ${aiKids.map(k => `<option value="${k.id}" ${aiKids.length === 1 || k.id === current ? 'selected' : ''}>${esc(k.student.name)}</option>`).join('')}</select></div>
+    <div class="chips">${['حلل مستواه وقولي أطوره إزاي', 'إزاي أنظم وقت المذاكرة؟', 'ليه ممكن يكون بيغيب؟', 'أشجعه إزاي من غير ضغط؟'].map(q => `<button class="chip">${q}</button>`).join('')}</div>
+    <div class="chat" style="height:auto"><div class="msgs" id="msgs" style="max-height:420px"></div>
+    <form id="fq"><input id="q" placeholder="اسأل عن ولادك..." autocomplete="off"><button class="btn accent">إرسال</button></form></div></div>`;
+}
+
+function wireAi() {
+  const who = document.getElementById('aiWho'), box = document.getElementById('msgs');
+  const key = () => who.value || 'all';
+  const add = (role, t) => { const el = document.createElement('div'); el.className = 'msg ' + role; el.innerHTML = role === 'assistant' ? md(t) : esc(t); box.appendChild(el); box.scrollTop = box.scrollHeight; return el; };
+  const show = () => { box.innerHTML = ''; (chatHistory[key()] || []).forEach(m => add(m.role, m.text)); };
+  who.onchange = show; show();
+  const send = async q => {
+    if (!q.trim()) return;
+    const k = key(), h = (chatHistory[k] ||= []);
+    add('user', q); const w = add('assistant', '... بيفكر');
+    try {
+      const r = await api('/parent/ai', { method: 'POST', body: { message: q, history: h, studentId: who.value } });
+      w.innerHTML = md(r.reply); h.push({ role: 'user', text: q }, { role: 'assistant', text: r.reply });
+    } catch (e) { w.innerHTML = '⚠️ ' + esc(e.message); }
+  };
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => send(c.textContent));
+  document.getElementById('fq').onsubmit = e => { e.preventDefault(); const q = document.getElementById('q'); send(q.value); q.value = ''; };
 }
 
 document.getElementById('out').onclick = async () => { try { await api('/logout', { method: 'POST' }); } catch {} setToken(null); location.reload(); };

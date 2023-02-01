@@ -221,14 +221,26 @@ app.post('/api/login', (req, res) => {
   res.json({ token, role: a.role });
 });
 
+// ولي الأمر بيدخل برقم موبايله بس، ويشوف كل ولاده المسجلين بالرقم ده عند أي مدرس
+function parentChildren(phone) {
+  const p = normPhone(phone);
+  if (!p) return [];
+  return db.students.filter(s => normPhone(s.parentPhone) === p).map(s => {
+    const t = db.teachers.find(x => x.id === s.teacherId);
+    const plan = t && teacherPlan(t);
+    return t && plan?.parents && daysLeft(t) > 0 ? { s, t, plan } : null;
+  }).filter(Boolean);
+}
+
 app.post('/api/parent/login', (req, res) => {
-  const { code, parentPhone } = req.body || {};
-  const s = db.students.find(x => x.code.toUpperCase() === String(code || '').trim().toUpperCase());
-  if (!s || !s.parentPhone || normPhone(s.parentPhone) !== normPhone(parentPhone))
-    return bad(res, 'كود الطالب أو رقم ولي الأمر غلط', 401);
-  const t = db.teachers.find(x => x.id === s.teacherId);
-  if (!t || !teacherPlan(t).parents) return bad(res, 'المدرس مش مفعّل بوابة أولياء الأمور في باقته', 403);
-  const token = newSession({ role: 'parent', teacherId: t.id, studentId: s.id });
+  const { parentPhone } = req.body || {};
+  const p = normPhone(parentPhone);
+  if (!p) return bad(res, 'اكتب رقم موبايلك');
+  if (!parentChildren(p).length) {
+    const any = db.students.some(s => normPhone(s.parentPhone) === p);
+    return bad(res, any ? 'المدرس مش مفعّل بوابة أولياء الأمور في باقته' : 'الرقم ده مش مسجل لأي طالب — اتأكد من الرقم مع المدرس', any ? 403 : 401);
+  }
+  const token = newSession({ role: 'parent', parentPhone: p });
   res.json({ token, role: 'parent' });
 });
 
@@ -562,39 +574,54 @@ ${reportText(studentReport(s))}` }],
 });
 
 // ----- بوابة ولي الأمر -----
-const parentOnly = auth('parent');
-app.get('/api/parent/child', parentOnly, (req, res) => {
-  const s = db.students.find(x => x.id === req.session.studentId);
-  if (!s) return bad(res, 'الطالب مش موجود', 404);
+function parentOnly(req, res, next) {
+  const token = (req.headers.authorization || '').replace(/^Bearer /, '');
+  const s = token && db.sessions.find(x => x.token === token && x.exp > Date.now() && x.role === 'parent');
+  if (!s || !s.parentPhone) return bad(res, 'سجّل دخول الأول', 401);
+  req.children = parentChildren(s.parentPhone);
+  if (!req.children.length) return bad(res, 'مفيش طلاب متاحين على الرقم ده دلوقتي', 403);
+  next();
+}
+
+function childView({ s, t, plan }) {
   const r = studentReport(s);
-  const level = req.plan.parents;
   const out = {
-    level, ai: req.plan.ai === 'full',
-    teacher: { name: req.teacher.name, subject: req.teacher.subject },
-    student: pick(s, ['name', 'code', 'school']), group: r.group ? { name: r.group.name, schedule: db.groups.find(g => g.id === r.group.id)?.schedule } : null,
+    id: s.id, level: plan.parents, ai: plan.ai === 'full',
+    teacher: { name: t.name, subject: t.subject },
+    student: pick(s, ['name', 'code', 'school']),
+    group: r.group ? { name: r.group.name, schedule: db.groups.find(g => g.id === r.group.id)?.schedule } : null,
     attendance: r.attendance,
     payments: { list: r.payments.list.map(p => pick(p, ['amount', 'month', 'date'])), total: r.payments.total, paidThisMonth: r.payments.paidThisMonth },
   };
-  if (level === 'full') out.grades = r.grades;
-  res.json(out);
+  if (plan.parents === 'full') out.grades = r.grades;
+  return out;
+}
+
+app.get('/api/parent/children', parentOnly, (req, res) => {
+  res.json({ children: req.children.map(childView) });
 });
 
-const SYSTEM_PARENT = (t) => `أنت "مساعد حصّة" لولي أمر طالب عند المدرس ${t.name}${t.subject ? ' (مادة ' + t.subject + ')' : ''}.
-مهمتك تساعد ولي الأمر يفهم ابنه/بنته: مستواه، انتظامه، وإزاي يدعمه ويطوره في البيت.
+const SYSTEM_PARENT = `أنت "مساعد حصّة" لولي أمر عنده ولد أو أكتر بيدرسوا مع مدرسين على المنصة.
+مهمتك تساعد ولي الأمر يفهم ولاده: مستواهم، انتظامهم، وإزاي يدعمهم ويطورهم في البيت.
 - اتكلم بالعامية المصرية بلطف وتشجيع ومن غير لوم، ونظم الكلام في نقاط.
-- اعتمد على بيانات الطالب ده بس، ومتتكلمش عن أي طالب تاني.
+- اعتمد على بيانات ولاده اللي قدامك بس، ومتتكلمش عن أي طالب تاني.
+- لو في أكتر من ولد، قارن بلطف من غير ما تقلل من حد، واقترح لكل واحد اللي يناسبه.
 - اقترح خطوات بسيطة يقدر ولي الأمر يعملها (روتين مذاكرة، تشجيع، متابعة التسميع، التواصل مع المدرس).
 - ممنوع تشخيص طبي أو نفسي؛ لو في مؤشر مقلق انصح بالتواصل مع المدرس أو مختص.`;
 
-app.post('/api/parent/ai', parentOnly, needAi('full'), async (req, res) => {
-  const s = db.students.find(x => x.id === req.session.studentId); if (!s) return bad(res, 'الطالب مش موجود', 404);
-  const { message, history = [] } = req.body || {};
-  const q = message?.trim() || 'حلل مستوى ابني وقولي أفهمه إزاي وأطوره إزاي';
+app.post('/api/parent/ai', parentOnly, async (req, res) => {
+  const { message, history = [], studentId } = req.body || {};
+  // الذكاء الاصطناعي متاح بس للولاد اللي مدرسينهم في باقة فيها AI لولي الأمر
+  let kids = req.children.filter(c => c.plan.ai === 'full');
+  if (studentId) kids = kids.filter(c => c.s.id === studentId);
+  if (!kids.length) return bad(res, 'المساعد الذكي مش متاح للطالب ده — المدرس محتاج باقة الذكي AI', 403);
+  const q = message?.trim() || 'حلل مستوى ولادي وقولي أفهمهم إزاي وأطورهم إزاي';
+  const data = kids.map(c => `المدرس: ${c.t.name}${c.t.subject ? ' (' + c.t.subject + ')' : ''}\n${reportText(studentReport(c.s))}`).join('\n\n---\n\n');
   try {
     const reply = await askGemini({
-      system: SYSTEM_PARENT(req.teacher),
+      system: SYSTEM_PARENT,
       messages: [
-        { role: 'user', text: `بيانات ابني من المنصة (النهارده ${today()}):\n${reportText(studentReport(s))}` },
+        { role: 'user', text: `بيانات ${kids.length > 1 ? 'ولادي' : 'ابني'} من المنصة (النهارده ${today()}):\n${data}` },
         { role: 'assistant', text: 'تمام، شفت البيانات. تحب تعرف إيه؟' },
         ...history.slice(-10).map(h => ({ role: h.role, text: String(h.text).slice(0, 4000) })),
         { role: 'user', text: q.slice(0, 4000) },

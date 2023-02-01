@@ -205,9 +205,9 @@ const VIEWS = {
       </div>
       <div class="grid g2" style="margin-top:14px">
         <div class="card"><h4>بيانات الطالب</h4>
-          <p>المجموعة: <b>${esc(r.group?.name || '—')}</b><br>كود الطالب (لولي الأمر): <b>${s.code}</b><br>
+          <p>المجموعة: <b>${esc(r.group?.name || '—')}</b><br>كود الطالب: <b>${s.code}</b><br>
           موبايل الطالب: ${esc(s.phone || '—')}<br>موبايل ولي الأمر: ${esc(s.parentPhone || '—')}<br>المدرسة: ${esc(s.school || '—')}<br>ملاحظات: ${esc(s.notes || '—')}</p>
-          ${ME.plan.parents ? `<p class="small muted">ولي الأمر يدخل من <b>${location.origin}/parent.html</b> بكود <b>${s.code}</b> ورقم موبايله.</p>` : ''}
+          ${ME.plan.parents ? `<p class="small muted">${s.parentPhone ? `ولي الأمر يدخل من <b>${location.origin}/parent.html</b> برقم موبايله بس (<b>${esc(s.parentPhone)}</b>) ويشوف كل ولاده.` : 'اكتب موبايل ولي الأمر عشان يقدر يدخل يتابع.'}</p>` : ''}
           ${s.parentPhone ? `<a class="btn wa sm" target="_blank" rel="noopener" href="${waLink('20' + s.parentPhone.replace(/\D/g, '').replace(/^0/, ''), `ولي أمر الطالب ${s.name}، ده تقرير مختصر: حضور ${r.attendance.rate ?? '-'}%، امتحانات ${r.grades.examAvg ?? '-'}%، تسميع ${r.grades.recitationAvg ?? '-'}%.`)}">راسل ولي الأمر واتساب</a>` : ''}
         </div>
         <div class="card"><h4>الدرجات عبر الوقت</h4><div class="chart-box"><canvas id="cG"></canvas></div></div>
