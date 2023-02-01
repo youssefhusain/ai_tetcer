@@ -3,157 +3,559 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حصّة — منصة المدرس والسكرتارية وولي الأمر</title>
+<title>حصّة — المدرس بيشرح، وحصّة بتشيل الباقي</title>
+<meta name="description" content="منصة واحدة بتربط المدرس والسكرتارية وولي الأمر: حضور، فلوس، امتحانات وتسميع، ومساعد ذكاء اصطناعي يفهم كل طالب.">
+<meta name="theme-color" content="#120d33">
+<script>try{const t=localStorage.getItem('hessa_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
 <style>
-  .nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; max-width: 1180px; margin: auto; }
-  .nav .logo { font-size: 26px; font-weight: 800; } .nav .logo span { color: var(--brand-2); }
-  .nav .links { display: flex; gap: 8px; flex-wrap: wrap; }
-  .hero { max-width: 1180px; margin: auto; padding: 40px 24px 30px; text-align: center; }
-  .hero h1 { font-size: clamp(28px, 5vw, 46px); }
-  .hero h1 em { font-style: normal; color: var(--brand); }
-  .hero p { font-size: 18px; max-width: 720px; margin: 0 auto 22px; }
-  .wrap { max-width: 1180px; margin: auto; padding: 20px 24px; }
-  .roles .card h3 { display: flex; gap: 8px; align-items: center; }
-  .roles ul { margin: 0; padding-inline-start: 18px; color: var(--muted); }
-  .toggle { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 4px; margin: 0 auto 18px; }
-  .toggle button { border: 0; background: none; padding: 6px 18px; border-radius: 99px; font: inherit; font-weight: 700; cursor: pointer; color: var(--muted); }
-  .toggle button.on { background: var(--brand); color: #fff; }
-  .plan { display: flex; flex-direction: column; position: relative; }
-  .plan.featured { border: 2px solid var(--accent); }
-  .plan .ribbon { position: absolute; top: -12px; left: 16px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 800; padding: 2px 12px; border-radius: 99px; }
-  .plan .price { font-size: 34px; font-weight: 800; }
-  .plan .price small { font-size: 14px; color: var(--muted); font-weight: 600; }
-  .plan ul { list-style: none; padding: 0; margin: 12px 0 16px; flex: 1; }
-  .plan li { padding: 3px 0; } .plan li.no { color: #b0b6c4; text-decoration: line-through; }
+  .wrap { max-width: 1200px; margin: auto; padding: 0 24px; }
+  section { padding: 96px 0; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--brand-ink); background: var(--brand-soft); padding: 6px 14px; border-radius: 99px; margin-bottom: 16px; }
+  .sec-title { font-size: clamp(28px, 4vw, 44px); margin-bottom: 14px; }
+  .sec-sub { color: var(--muted); font-size: 18px; max-width: 640px; }
+  .center { text-align: center; } .center .sec-sub { margin: 0 auto; }
+  .gtext { background: linear-gradient(90deg, #a99bff, #6fe7d2 60%, #ffd27a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* nav */
+  .nav { position: fixed; inset: 0 0 auto; z-index: 30; transition: background .25s, box-shadow .25s, backdrop-filter .25s; }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 16px; }
+  .nav .brand { color: #fff; }
+  .nav .links { display: flex; gap: 4px; }
+  .nav .links a { color: rgba(255,255,255,.78); font-weight: 600; padding: 8px 14px; border-radius: 10px; font-size: 15px; }
+  .nav .links a:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .nav .acts { display: flex; gap: 8px; align-items: center; }
+  .nav .icon-btn { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); color: #fff; }
+  .nav .btn.ghost { color: #fff; border-color: rgba(255,255,255,.25); }
+  .nav.solid { background: color-mix(in srgb, var(--card) 82%, transparent); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line); }
+  .nav.solid .brand, .nav.solid .links a { color: var(--ink); }
+  .nav.solid .links a:hover { background: var(--bg-2); }
+  .nav.solid .icon-btn { background: var(--card); border-color: var(--line); color: var(--ink-2); }
+  .nav.solid .btn.ghost { color: var(--ink); border-color: var(--line-2); }
+  @media (max-width: 980px) { .nav .links { display: none; } }
+  @media (max-width: 560px) { .nav .hide-sm { display: none; } }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; background: radial-gradient(1200px 600px at 85% -10%, #3b2bb0 0%, transparent 60%), radial-gradient(900px 500px at 0% 30%, #0e6b6b 0%, transparent 55%), #0d0a2b; color: #fff; padding: 150px 0 110px; }
+  .hero::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); pointer-events: none; }
+  .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+  .hero .pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); padding: 6px 8px 6px 14px; border-radius: 99px; font-size: 14px; font-weight: 600; margin-bottom: 22px; }
+  .hero .pill b { background: var(--grad); padding: 2px 10px; border-radius: 99px; font-size: 12px; }
+  .hero h1 { font-size: clamp(36px, 5.6vw, 66px); line-height: 1.15; margin-bottom: 20px; font-weight: 800; }
+  .hero p.lead { font-size: 19px; color: rgba(255,255,255,.75); max-width: 560px; margin: 0 0 30px; }
+  .hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero .ctas .btn.ghost { color: #fff; border-color: rgba(255,255,255,.28); }
+  .hero .ctas .btn.ghost:hover { background: rgba(255,255,255,.08); }
+  .hero .trust { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 26px; color: rgba(255,255,255,.7); font-size: 14px; }
+  .hero .trust span { display: inline-flex; align-items: center; gap: 6px; } .hero .trust .ic { color: #6fe7d2; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; animation: float 12s ease-in-out infinite; pointer-events: none; }
+  @keyframes float { 50% { transform: translate(30px, -30px) scale(1.08); } }
+
+  /* mockup */
+  .stage { position: relative; perspective: 1400px; }
+  .device { background: rgba(255,255,255,.96); color: #0f1424; border-radius: 22px; box-shadow: 0 50px 100px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.2); overflow: hidden; transform: rotateY(-8deg) rotateX(4deg); transition: transform .6s; }
+  .stage:hover .device { transform: rotateY(-2deg) rotateX(1deg); }
+  .device .bar { display: flex; align-items: center; gap: 6px; padding: 12px 16px; background: #f3f4fa; border-bottom: 1px solid #e6e8f2; font-size: 12px; color: #6c7590; font-weight: 600; }
+  .device .bar i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .device .body { padding: 18px; display: grid; gap: 12px; }
+  .mk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .mk div { background: #f6f7fc; border-radius: 12px; padding: 10px 12px; }
+  .mk small { display: block; color: #6c7590; font-size: 11px; font-weight: 600; }
+  .mk b { font-family: var(--font-display); font-size: 19px; }
+  .bars { display: flex; align-items: flex-end; gap: 8px; height: 130px; padding: 12px; background: #f6f7fc; border-radius: 14px; }
+  .bars span { flex: 1; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, #7c6cff, #4f8bff); transform-origin: bottom; animation: grow 1.2s cubic-bezier(.2,.8,.2,1) both; }
+  .bars span:nth-child(even) { background: linear-gradient(180deg, #2fd8bb, #12a89a); }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .mrow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #f6f7fc; font-size: 13px; font-weight: 600; }
+  .mrow .avatar { width: 30px !important; height: 30px !important; font-size: 11px; }
+  .mrow .tag { margin-inline-start: auto; }
+  .notes { position: absolute; inset-inline-start: -46px; bottom: -30px; display: flex; flex-direction: column; gap: 10px; width: 290px; z-index: 2; }
+  .note { display: flex; gap: 10px; align-items: center; background: rgba(255,255,255,.97); color: #0f1424; border-radius: 16px; padding: 10px 14px; box-shadow: 0 20px 40px -12px rgba(0,0,0,.45); font-size: 13px; font-weight: 600; animation: noteIn .5s cubic-bezier(.2,.9,.3,1.2); }
+  .note .ni { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; flex-shrink: 0; }
+  .note small { display: block; color: #6c7590; font-weight: 500; font-size: 11px; }
+  @keyframes noteIn { from { opacity: 0; transform: translateY(16px) scale(.95); } }
+  @media (max-width: 980px) { .hero .wrap { grid-template-columns: 1fr; } .hero { padding-top: 120px; } .notes { inset-inline-start: 10px; bottom: -40px; width: 260px; } .device { transform: none; } }
+
+  /* stats strip */
+  .strip { margin-top: -46px; position: relative; z-index: 3; }
+  .strip .card { display: grid; grid-template-columns: repeat(4, 1fr); padding: 26px; gap: 10px; }
+  .strip .s { text-align: center; } .strip .s b { display: block; font-family: var(--font-display); font-size: 30px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .strip .s span { color: var(--muted); font-weight: 600; font-size: 14px; }
+  @media (max-width: 700px) { .strip .card { grid-template-columns: repeat(2, 1fr); row-gap: 20px; } }
+
+  /* before / after */
+  .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 44px; }
+  .ba .card { padding: 28px; }
+  .ba ul { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
+  .ba li { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
+  .ba li .ic { margin-top: 3px; }
+  .ba .before li .ic { color: var(--bad); } .ba .after li .ic { color: var(--ok); }
+  .ba .after { background: linear-gradient(160deg, color-mix(in srgb, var(--brand) 9%, var(--card)), var(--card)); border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); }
+  .ba h3 { display: flex; gap: 10px; align-items: center; }
+  @media (max-width: 760px) { .ba { grid-template-columns: 1fr; } }
+
+  /* roles */
+  .tabs { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 5px; gap: 4px; margin: 30px 0 30px; box-shadow: var(--shadow-sm); flex-wrap: wrap; justify-content: center; }
+  .tabs button { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 10px 20px; border-radius: 12px; font: inherit; font-weight: 700; cursor: pointer; color: var(--muted); transition: .2s; }
+  .tabs button.on { background: var(--grad); color: #fff; box-shadow: 0 8px 20px -8px rgba(91,75,255,.7); }
+  .role { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; text-align: right; }
+  .role h3 { font-size: 28px; }
+  .role ul { list-style: none; padding: 0; display: grid; gap: 14px; margin: 20px 0 0; }
+  .role li { display: flex; gap: 12px; align-items: flex-start; }
+  .role li .ib { width: 38px; height: 38px; border-radius: 11px; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; flex-shrink: 0; }
+  .role li b { display: block; } .role li span { color: var(--muted); font-size: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow-lg); padding: 20px; display: grid; gap: 10px; animation: pop .4s; }
+  .panel .ph { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 4px; }
+  .panel .mrow { background: var(--card-2); color: var(--ink); }
+  @media (max-width: 860px) { .role { grid-template-columns: 1fr; } }
+
+  /* AI */
+  .ai-sec { background: radial-gradient(800px 400px at 15% 0%, rgba(139,92,246,.35), transparent 60%), radial-gradient(700px 400px at 100% 100%, rgba(34,197,169,.22), transparent 60%), #0d0a2b; color: #fff; position: relative; overflow: hidden; }
+  .ai-sec .eyebrow { background: rgba(255,255,255,.1); color: #d9d2ff; }
+  .ai-sec .sec-sub { color: rgba(255,255,255,.7); }
+  .ai-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
+  .ai-points { display: grid; gap: 16px; margin-top: 28px; }
+  .ai-points div { display: flex; gap: 12px; } .ai-points .ib { width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.08); display: grid; place-items: center; color: #b7a8ff; flex-shrink: 0; }
+  .ai-points b { display: block; } .ai-points span { color: rgba(255,255,255,.65); font-size: 14px; }
+  .demo { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 24px; padding: 18px; backdrop-filter: blur(10px); box-shadow: 0 40px 80px -30px rgba(0,0,0,.6); }
+  .demo .dh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+  .demo .seg { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); }
+  .demo .seg button { color: rgba(255,255,255,.65); } .demo .seg button.on { background: #fff; color: #1b1446; }
+  .demo .msgs { min-height: 360px; display: flex; flex-direction: column; gap: 12px; }
+  .demo .msg.user { background: var(--grad); }
+  .demo .msg.assistant { background: rgba(255,255,255,.95); color: #0f1424; }
+  .demo .msg.assistant strong { color: #6d28d9; }
+  @media (max-width: 900px) { .ai-grid { grid-template-columns: 1fr; } }
+
+  /* bento */
+  .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
+  .bento .card { padding: 26px; transition: transform .2s, box-shadow .2s; }
+  .bento .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .bento .big { grid-column: span 2; }
+  .bento .ib { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; color: #fff; margin-bottom: 16px; }
+  .bento p { color: var(--muted); margin: 0; }
+  .mini-chart { display: flex; align-items: flex-end; gap: 6px; height: 80px; margin-top: 18px; }
+  .mini-chart span { flex: 1; border-radius: 6px; background: var(--brand-soft); }
+  .mini-chart span.hi { background: var(--grad); }
+  @media (max-width: 900px) { .bento { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .bento { grid-template-columns: 1fr; } .bento .big { grid-column: auto; } }
+
+  /* pricing */
+  .bill { display: inline-flex; align-items: center; gap: 12px; margin: 28px 0 36px; font-weight: 700; }
+  .switch { width: 54px; height: 30px; border-radius: 99px; background: var(--line-2); position: relative; cursor: pointer; border: 0; transition: .2s; }
+  .switch::after { content: ''; position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: .25s; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .switch.on { background: var(--brand); } .switch.on::after { right: 28px; }
+  .save { background: var(--ok-soft); color: var(--ok); padding: 3px 10px; border-radius: 99px; font-size: 12px; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: right; }
+  .plan { display: flex; flex-direction: column; position: relative; padding: 26px; transition: transform .2s, box-shadow .2s; }
+  .plan:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .plan.featured { border: 0; background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad) border-box; border: 2px solid transparent; box-shadow: 0 30px 60px -25px rgba(91,75,255,.55); }
+  .plan .ribbon { position: absolute; top: -13px; left: 22px; background: var(--grad); color: #fff; font-size: 12px; font-weight: 800; padding: 4px 14px; border-radius: 99px; display: inline-flex; gap: 6px; align-items: center; }
+  .plan h3 { font-size: 20px; margin-bottom: 4px; }
+  .plan .tag { color: var(--muted); font-size: 14px; min-height: 44px; }
+  .plan .price { font-family: var(--font-display); font-size: 42px; font-weight: 800; margin: 14px 0 0; line-height: 1; }
+  .plan .price small { font-size: 15px; color: var(--muted); font-weight: 600; }
+  .plan .was { color: var(--muted); font-size: 13px; text-decoration: line-through; min-height: 20px; margin-top: 6px; }
+  .plan ul { list-style: none; padding: 0; margin: 18px 0 22px; flex: 1; display: grid; gap: 10px; }
+  .plan li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+  .plan li .ic { margin-top: 2px; color: var(--ok); } .plan li.no { color: var(--muted); opacity: .6; } .plan li.no .ic { color: var(--muted); }
   .plan .btns { display: grid; gap: 8px; }
-  .steps { counter-reset: s; } .steps .card { position: relative; padding-top: 30px; }
-  .steps .card::before { counter-increment: s; content: counter(s); position: absolute; top: -14px; right: 18px; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 800; }
-  footer { text-align: center; padding: 30px; color: var(--muted); }
-  .trial { background: var(--accent-soft); color: var(--accent); border-radius: 12px; padding: 10px 16px; display: inline-block; font-weight: 700; }
+  @media (max-width: 980px) { .plans { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .plans { grid-template-columns: 1fr; } }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 44px; position: relative; }
+  .step { text-align: center; position: relative; }
+  .step .n { width: 64px; height: 64px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); display: grid; place-items: center; margin: 0 auto 16px; color: var(--brand); position: relative; z-index: 1; }
+  .step .n em { position: absolute; top: -8px; left: -8px; width: 26px; height: 26px; border-radius: 50%; background: var(--grad); color: #fff; font-style: normal; font-size: 13px; font-weight: 800; display: grid; place-items: center; }
+  .step p { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+  .steps::before { content: ''; position: absolute; top: 32px; right: 12%; left: 12%; border-top: 2px dashed var(--line-2); }
+  @media (max-width: 760px) { .steps { grid-template-columns: 1fr 1fr; } .steps::before { display: none; } }
+
+  /* faq */
+  .faq { max-width: 800px; margin: 40px auto 0; display: grid; gap: 12px; }
+  .faq details { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 4px 20px; transition: .2s; }
+  .faq details[open] { box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); }
+  .faq summary { cursor: pointer; list-style: none; padding: 16px 0; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary .ic { transition: .2s; color: var(--brand); } .faq details[open] summary .ic { transform: rotate(45deg); }
+  .faq p { margin: 0 0 16px; color: var(--muted); }
+
+  /* final cta */
+  .final { background: var(--grad); border-radius: 32px; padding: 64px 40px; color: #fff; text-align: center; position: relative; overflow: hidden; }
+  .final::before, .final::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255,255,255,.1); }
+  .final::before { width: 400px; height: 400px; top: -200px; right: -100px; } .final::after { width: 300px; height: 300px; bottom: -180px; left: -60px; }
+  .final h2 { font-size: clamp(28px, 4vw, 46px); position: relative; }
+  .final p { font-size: 18px; opacity: .9; position: relative; }
+  .final .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 26px; position: relative; }
+  .final .btn.ghost { color: #fff; border-color: rgba(255,255,255,.4); }
+  footer { padding: 40px 0; color: var(--muted); border-top: 1px solid var(--line); margin-top: 80px; }
+  footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
-<header class="nav">
-  <div class="logo">حصّ<span>ة</span></div>
-  <div class="links">
-    <a class="btn ghost sm" href="/parent.html">بوابة ولي الأمر</a>
-    <button class="btn sm" onclick="openLogin()">تسجيل الدخول</button>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a href="#" id="brand"></a>
+    <nav class="links">
+      <a href="#roles">لمين حصّة؟</a><a href="#ai">الذكاء الاصطناعي</a><a href="#features">المميزات</a><a href="#pricing">الأسعار</a><a href="#faq">أسئلة</a>
+    </nav>
+    <div class="acts">
+      <span id="themeSlot"></span>
+      <a class="btn ghost sm hide-sm" href="/parent.html">ولي أمر؟</a>
+      <button class="btn sm" onclick="openLogin()">دخول</button>
+    </div>
   </div>
 </header>
 
+<!-- ============ HERO ============ -->
 <section class="hero">
-  <h1>منصة واحدة بتربط <em>المدرس</em> و<em>السكرتارية</em> و<em>ولي الأمر</em></h1>
-  <p class="muted">حضور وغياب، مدفوعات ومصاريف، امتحانات وتسميع — كله في داشبورد واحد برسومات واضحة، ومساعد ذكاء اصطناعي يحلل كل طالب ويساعد ولي الأمر يفهم ابنه ويطوره.</p>
-  <div class="trial">🎁 أي حساب بياخد أول شهر مجاناً في أي باقة</div>
-  <div style="margin-top:20px"><a class="btn" href="#pricing">شوف الباقات</a></div>
-</section>
-
-<section class="wrap roles">
-  <div class="grid g3">
-    <div class="card"><h3>👨‍🏫 المدرس — محور المنصة</h3><ul>
-      <li>داشبورد خاص بيه برسومات للحضور والفلوس</li><li>يختار أي مجموعة ويشوف كل تفاصيلها</li>
-      <li>ملف كامل لكل طالب ومين محتاج متابعة</li><li>مساعد AI يسأله عن أي طالب أو أي حاجة</li></ul></div>
-    <div class="card"><h3>🗂️ السكرتارية</h3><ul>
-      <li>إضافة الطلاب والمجموعات</li><li>تسجيل الحضور والغياب</li>
-      <li>المدفوعات والمصاريف</li><li>درجات الامتحانات والتسميع</li></ul></div>
-    <div class="card"><h3>👪 ولي الأمر</h3><ul>
-      <li>يدخل برقم موبايله بس</li><li>يشوف بيانات كل ولاده مرة واحدة</li>
-      <li>حضوره ودرجاته ومدفوعاته برسومات</li><li>مساعد AI يفهّمه ابنه وإزاي يطوره</li></ul></div>
+  <div class="orb" style="width:380px;height:380px;background:#6d5cff;top:-80px;left:10%"></div>
+  <div class="orb" style="width:300px;height:300px;background:#22c5a9;bottom:-120px;right:30%;animation-delay:-4s"></div>
+  <div class="wrap">
+    <div>
+      <div class="pill"><b>جديد</b> مساعد ذكاء اصطناعي بيفهم كل طالب <span id="pillIc"></span></div>
+      <h1>المدرس بيشرح،<br><span class="gtext">وحصّة بتشيل الباقي.</span></h1>
+      <p class="lead">حضور وغياب، فلوس ومصاريف، امتحانات وتسميع، وولي أمر متطمّن على ابنه — كله في منصة واحدة، ومعاك ذكاء اصطناعي يقولك كل طالب محتاج إيه بالظبط.</p>
+      <div class="ctas">
+        <button class="btn grad lg" onclick="openSignup()"><span id="ic1"></span> ابدأ شهرك المجاني</button>
+        <a class="btn ghost lg" href="#pricing">شوف الباقات</a>
+      </div>
+      <div class="trust" id="trust"></div>
+    </div>
+    <div class="stage reveal">
+      <div class="device">
+        <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; لوحة المدرس — مجموعة السبت</div>
+        <div class="body">
+          <div class="mk"><div><small>الطلاب</small><b data-count="128">0</b></div><div><small>الحضور</small><b><span data-count="92">0</span>%</b></div><div><small>دخل الشهر</small><b><span data-count="24600">0</span></b></div></div>
+          <div class="bars" id="heroBars"></div>
+          <div class="mrow"><span id="av1"></span>يوسف محمود<span class="tag badge bad">غاب حصتين</span></div>
+          <div class="mrow"><span id="av2"></span>ملك أحمد<span class="tag badge ok">امتحان 19/20</span></div>
+        </div>
+      </div>
+      <div class="notes" id="notes"></div>
+    </div>
   </div>
 </section>
 
-<section class="wrap" id="pricing" style="text-align:center">
-  <h2>الباقات والأسعار</h2>
-  <p class="muted">النظام البسيط = المدرس بيقوم بدور التدريس ودور السكرتارية بنفسه</p>
-  <div class="toggle"><button class="on" data-b="m">شهري</button><button data-b="y">سنوي (شهرين هدية)</button></div>
-  <div class="grid g3" id="plans" style="text-align:right"></div>
-</section>
+<div class="wrap strip reveal">
+  <div class="card">
+    <div class="s"><b>3</b><span>أدوار في منصة واحدة</span></div>
+    <div class="s"><b>30 يوم</b><span>مجاناً لأي باقة</span></div>
+    <div class="s"><b>10 ثواني</b><span>تسجيل حضور مجموعة كاملة</span></div>
+    <div class="s"><b>24/7</b><span>ولي الأمر متابع</span></div>
+  </div>
+</div>
 
-<section class="wrap">
-  <h2 style="text-align:center">الاشتراك بيتم إزاي؟</h2>
-  <div class="grid g4 steps" style="margin-top:24px">
-    <div class="card"><b>اختار الباقة</b><p class="muted small">ودوس "اشترك عن طريق واتساب"</p></div>
-    <div class="card"><b>حوّل المبلغ</b><p class="muted small">على واتساب 01551491614 وهنتابع معاك</p></div>
-    <div class="card"><b>استلم كود التفعيل</b><p class="muted small">كود واحد بيتستخدم مرة واحدة بس</p></div>
-    <div class="card"><b>أنشئ حسابك</b><p class="muted small">بالكود + شهر مجاني هدية فوق مدة الاشتراك</p></div>
+<!-- ============ BEFORE / AFTER ============ -->
+<section>
+  <div class="wrap center">
+    <span class="eyebrow reveal" id="eb1"></span>
+    <h2 class="sec-title reveal">ودّع الكشكول والحسابات اللي في دماغك</h2>
+    <p class="sec-sub reveal">كل مدرس عارف الإحساس ده: مين دفع؟ مين غاب؟ ولي الأمر بيتصل يسأل… حصّة بتحوّل الفوضى دي لشاشة واحدة واضحة.</p>
+    <div class="ba" style="text-align:right">
+      <div class="card before reveal"><h3><span class="badge bad">قبل حصّة</span></h3><ul id="before"></ul></div>
+      <div class="card after reveal"><h3><span class="badge ok">مع حصّة</span></h3><ul id="after"></ul></div>
+    </div>
   </div>
 </section>
 
-<footer>حصّة © 2026 — للتواصل واتساب <a href="https://wa.me/201551491614">01551491614</a></footer>
+<!-- ============ ROLES ============ -->
+<section id="roles" style="background:var(--bg-2)">
+  <div class="wrap center">
+    <h2 class="sec-title reveal">كل واحد ليه شاشته… والمدرس هو المحور</h2>
+    <p class="sec-sub reveal">أول ما المدرس يسجّل بيتحجزله داشبورد خاص بيه، ومنه بيطلع داشبورد للسكرتارية وبوابة لأولياء الأمور.</p>
+    <div class="tabs reveal" id="roleTabs"></div>
+    <div id="roleBody"></div>
+  </div>
+</section>
+
+<!-- ============ AI ============ -->
+<section id="ai" class="ai-sec">
+  <div class="wrap ai-grid">
+    <div class="reveal">
+      <span class="eyebrow" id="eb2"></span>
+      <h2 class="sec-title">اسأل عن أي طالب…<br><span class="gtext">وخد إجابة تفهّمك ابنك.</span></h2>
+      <p class="sec-sub">المساعد بيقرا الحضور والدرجات والتسميع والمدفوعات، ويطلعلك تحليل واضح وخطة عملية — للمدرس ولولي الأمر.</p>
+      <div class="ai-points" id="aiPoints"></div>
+    </div>
+    <div class="demo reveal">
+      <div class="dh"><b style="display:flex;gap:8px;align-items:center"><span id="sparkIc"></span> مساعد حصّة</b>
+        <div class="seg"><button class="on" data-d="t">المدرس بيسأل</button><button data-d="p">ولي الأمر بيسأل</button></div></div>
+      <div class="msgs" id="demoMsgs"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section id="features">
+  <div class="wrap center">
+    <h2 class="sec-title reveal">كل اللي محتاجه… ومفيش حاجة زيادة</h2>
+    <p class="sec-sub reveal">اتعملت مخصوص للمدرس المصري: بسيطة، سريعة، وبتشتغل من الموبايل.</p>
+    <div class="bento" style="text-align:right" id="bento"></div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section id="pricing" style="background:var(--bg-2)">
+  <div class="wrap center">
+    <span class="eyebrow reveal" id="eb3"></span>
+    <h2 class="sec-title reveal">باقة لكل مدرس… من أول الحصة الخصوصي لحد السنتر</h2>
+    <p class="sec-sub reveal">النظام البسيط = المدرس بيقوم بدور التدريس والسكرتارية بنفسه. وكل باقة أول شهر فيها عليك إحنا.</p>
+    <div class="bill reveal"><span>شهري</span><button class="switch" id="billSw" aria-label="سنوي"></button><span>سنوي</span><span class="save">شهرين هدية</span></div>
+    <div class="plans" id="plans"></div>
+  </div>
+</section>
+
+<!-- ============ STEPS ============ -->
+<section>
+  <div class="wrap center">
+    <h2 class="sec-title reveal">الاشتراك في 4 خطوات… أقل من 5 دقايق</h2>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" style="padding-top:20px">
+  <div class="wrap center">
+    <h2 class="sec-title reveal">أسئلة بتتسأل كتير</h2>
+    <div class="faq" style="text-align:right" id="faqList"></div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="final reveal">
+    <h2>خلّي سنترك حديث الساعة بين المدرسين.</h2>
+    <p>ابدأ النهارده، وأول شهر علينا. مفيش كارت، مفيش التزام.</p>
+    <div class="ctas"><button class="btn white lg" onclick="openSignup()">ابدأ مجاناً دلوقتي</button><a class="btn ghost lg" id="finalWa" target="_blank" rel="noopener">كلّمنا واتساب</a></div>
+  </div>
+</div>
+
+<footer><div class="wrap"><span id="footBrand"></span><span>للتواصل واتساب <a href="https://wa.me/201551491614">01551491614</a> · © 2026 حصّة</span></div></footer>
 
 <script src="/js/common.js"></script>
 <script>
-let PLANS = [], WA = '', TRIAL = 30, billing = 'm';
+let PLANS = [], WA = '201551491614', billing = 'm';
+const $ = id => document.getElementById(id);
+
+// ---------- ثوابت الصفحة ----------
+$('brand').innerHTML = brand(36); $('footBrand').innerHTML = brand(30); $('themeSlot').innerHTML = themeBtn();
+$('pillIc').innerHTML = ic('arrow', 14); $('ic1').innerHTML = ic('gift', 18);
+$('av1').innerHTML = avatar('يوسف محمود', 30); $('av2').innerHTML = avatar('ملك أحمد', 30);
+$('sparkIc').innerHTML = ic('sparkles', 18);
+$('eb1').innerHTML = ic('zap', 14) + ' ليه حصّة؟'; $('eb2').innerHTML = ic('sparkles', 14) + ' الذكاء الاصطناعي'; $('eb3').innerHTML = ic('gift', 14) + ' أول شهر مجاني';
+$('trust').innerHTML = ['أول شهر مجاني', 'من غير كارت بنكي', 'بتشتغل من الموبايل'].map(t => `<span>${ic('checkCircle', 16)} ${t}</span>`).join('');
+$('finalWa').href = waLink(WA, 'السلام عليكم، عايز أعرف أكتر عن منصة حصّة');
+$('heroBars').innerHTML = [55, 72, 48, 85, 66, 92, 78].map((h, i) => `<span style="height:${h}%;animation-delay:${.3 + i * .08}s"></span>`).join('');
+
+// نافبار شفاف فوق الهيرو وبيتقفل مع السكرول
+const nav = $('nav');
+const onScroll = () => nav.classList.toggle('solid', scrollY > 40);
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+// عدّاد الأرقام
+function countUp(el) {
+  const to = +el.dataset.count, t0 = performance.now(), d = 1400;
+  const step = t => { const p = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(to * e).toLocaleString('ar-EG'); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+document.querySelectorAll('[data-count]').forEach(countUp);
+
+// إشعارات حيّة في الهيرو
+const NOTES = [
+  ['checkCircle', '#12a150', 'عمر سجّل حضور', 'مجموعة السبت · دلوقتي'],
+  ['wallet', '#5b4bff', 'ليلى دفعت 200 ج.م', 'السكرتارية · من دقيقة'],
+  ['sparkles', '#8b5cf6', 'يوسف غاب حصتين ورا بعض', 'المساعد الذكي: كلّم ولي أمره'],
+  ['clipboard', '#d98200', 'متوسط امتحان المجموعة 82%', 'اتحسب تلقائياً'],
+  ['heart', '#e0393e', 'ولي أمر ملك شاف تقريرها', 'بوابة ولي الأمر'],
+];
+let ni = 0;
+function pushNote() {
+  const [i, c, t, s] = NOTES[ni++ % NOTES.length];
+  const el = document.createElement('div'); el.className = 'note';
+  el.innerHTML = `<span class="ni" style="background:${c}">${ic(i, 18)}</span><div>${t}<small>${s}</small></div>`;
+  const box = $('notes'); box.prepend(el);
+  while (box.children.length > 2) box.lastChild.remove();
+}
+pushNote(); setTimeout(pushNote, 900); setInterval(pushNote, 2800);
+
+// قبل / بعد
+$('before').innerHTML = ['كشكول حضور بيضيع أو بيتبل', 'تفتكر مين دفع ومين لأ من دماغك', 'ولي الأمر بيتصل كل شوية يسأل', 'الدرجات متفرقة على ورق وواتساب', 'مش عارف مين محتاج اهتمام إلا متأخر']
+  .map(t => `<li>${ic('x', 18)}<span>${t}</span></li>`).join('');
+$('after').innerHTML = ['الحضور بضغطة، ومحفوظ للأبد', 'تعرف مين دفع ومين لأ في ثانية', 'ولي الأمر بيدخل برقمه ويشوف كل حاجة', 'كل الدرجات والتسميع برسومات واضحة', 'المساعد الذكي بينبهك قبل المشكلة ما تكبر']
+  .map(t => `<li>${ic('checkCircle', 18)}<span>${t}</span></li>`).join('');
+
+// ---------- الأدوار ----------
+const ROLES = {
+  t: { icon: 'cap', name: 'المدرس', title: 'إنت المحور… وكل حاجة قدامك', items: [
+      ['dashboard', 'داشبورد خاص بيك', 'رسومات للحضور والدخل والمصاريف لحظة بلحظة'],
+      ['users', 'اختار أي مجموعة وافهمها', 'مين بيغيب، مين متفوق، ومين لسه مدفعش'],
+      ['sparkles', 'اسأل الذكاء الاصطناعي عن أي طالب', 'تحليل كامل وخطة تطوير ورسالة جاهزة لولي الأمر'],
+      ['layers', 'النظام البسيط', 'لوحدك؟ إنت المدرس والسكرتارية من نفس الحساب'] ],
+    panel: () => `<div class="ph"><span>مجموعاتك</span><span class="badge">3 مجموعات</span></div>
+      ${[['تالتة ثانوي — السبت', 94, 42], ['تانية ثانوي — الأحد', 81, 36], ['أولى ثانوي — التلات', 63, 28]].map(([n, r, s]) =>
+        `<div class="mrow">${ring(r, 44, toneFor(r))}<div><b>${n}</b><div class="small muted">${s} طالب</div></div><span class="tag badge ${r >= 75 ? 'ok' : 'warn'}">${r >= 75 ? 'ممتازة' : 'محتاجة متابعة'}</span></div>`).join('')}` },
+  s: { icon: 'clipboard', name: 'السكرتارية', title: 'شغل اليوم كله في دقايق', items: [
+      ['checkCircle', 'حضور وغياب بضغطة', 'حاضر / متأخر / غايب لكل المجموعة مرة واحدة'],
+      ['wallet', 'المدفوعات والمصاريف', 'سجّل الدفع واعرف مين لسه في ثانية'],
+      ['clipboard', 'الامتحانات والتسميع', 'ارصد درجات مجموعة كاملة في شاشة واحدة'],
+      ['userPlus', 'إضافة طلاب', 'كل طالب بياخد كود، وولي أمره بيتربط برقمه'] ],
+    panel: () => `<div class="ph"><span>حضور السبت — 4:00م</span><span class="badge ok">بيتسجل…</span></div>
+      ${['عمر خالد', 'ملك أحمد', 'يوسف محمود', 'نور الدين'].map((n, i) =>
+        `<div class="mrow">${avatar(n, 30)}${n}<span class="tag seg demo-seg" data-i="${i}"><button data-v="present">حاضر</button><button data-v="late">متأخر</button><button data-v="absent">غايب</button></span></div>`).join('')}` },
+  p: { icon: 'heart', name: 'ولي الأمر', title: 'متطمّن على ولادك… من غير ما تتصل', items: [
+      ['phone', 'يدخل برقم موبايله بس', 'ويشوف كل ولاده مرة واحدة حتى لو عند أكتر من مدرس'],
+      ['chart', 'حضور ودرجات برسومات', 'يتابع مستوى ابنه أسبوع بأسبوع'],
+      ['sparkles', 'مساعد يفهّمه ابنه', 'إزاي يذاكر معاه، يشجعه، ويطوره من غير ضغط'],
+      ['shield', 'بيشوف ولاده هو بس', 'خصوصية كاملة لكل أسرة'] ],
+    panel: () => `<div class="ph"><span>ولادك</span><span class="badge">2</span></div>
+      ${[['عمر', 'رياضيات — أ/ سامي', 96, 88], ['ليلى', 'إنجليزي — أ/ هدى', 71, 64]].map(([n, t, a, g]) =>
+        `<div class="mrow" style="padding:12px">${avatar(n, 40)}<div><b>${n}</b><div class="small muted">${t}</div></div><span class="tag" style="display:flex;gap:6px">${ring(a, 46, toneFor(a))}${ring(g, 46, 'var(--ai)')}</span></div>`).join('')}
+      <div class="small muted" style="text-align:center">حضور · درجات</div>` },
+};
+let roleTimer;
+function showRole(k) {
+  const r = ROLES[k];
+  document.querySelectorAll('#roleTabs button').forEach(b => b.classList.toggle('on', b.dataset.r === k));
+  $('roleBody').innerHTML = `<div class="role">
+    <div><h3>${r.title}</h3><ul>${r.items.map(([i, b, s]) => `<li><span class="ib">${ic(i, 20)}</span><div><b>${b}</b><span>${s}</span></div></li>`).join('')}</ul></div>
+    <div class="panel">${r.panel()}</div></div>`;
+  clearInterval(roleTimer);
+  if (k === 's') { // السكرتارية بتسجل الحضور قدامك
+    const seq = ['present', 'present', 'absent', 'late']; let i = 0;
+    roleTimer = setInterval(() => {
+      const s = document.querySelector(`.demo-seg[data-i="${i % 4}"]`); if (!s) return;
+      if (i % 4 === 0) document.querySelectorAll('.demo-seg button').forEach(b => b.classList.remove('on'));
+      s.querySelector(`[data-v="${seq[i % 4]}"]`).classList.add('on'); i++;
+    }, 800);
+  }
+}
+$('roleTabs').innerHTML = Object.entries(ROLES).map(([k, r]) => `<button data-r="${k}">${ic(r.icon, 18)} ${r.name}</button>`).join('');
+$('roleTabs').onclick = e => { const b = e.target.closest('button'); if (b) showRole(b.dataset.r); };
+showRole('t');
+
+// ---------- ديمو الذكاء الاصطناعي ----------
+$('aiPoints').innerHTML = [
+  ['users', 'تحليل لكل طالب', 'مستواه، انتظامه، نقاط قوته وضعفه'],
+  ['alert', 'تنبيه بدري', 'مين محتاج متابعة قبل ما الموضوع يكبر'],
+  ['heart', 'نصايح لولي الأمر', 'إزاي يفهم ابنه ويدعمه في البيت'],
+].map(([i, b, s]) => `<div><span class="ib">${ic(i, 20)}</span><div><b>${b}</b><span>${s}</span></div></div>`).join('');
+const DEMOS = {
+  t: ['مين محتاج متابعة في مجموعة السبت؟',
+      '**3 طلاب محتاجين اهتمام:**\n• **يوسف** — غاب آخر حصتين، والتسميع نزل من 9 لـ 5. كلّم ولي أمره النهارده.\n• **مريم** — حاضرة دايماً بس الامتحانات 48%. محتاجة حصة تقوية.\n• **كريم** — مدفعش الشهر ده.\n\n**المتفوقين:** ملك وعمر فوق 90% 👏'],
+  p: ['ابني عمر مستواه عامل إزاي؟ وأساعده إزاي؟',
+      '**عمر ماشي كويس جداً** 🌟\n• حضوره 96% وملتزم.\n• الامتحانات 88% بس التسميع أقل (72%).\n\n**تقدر تساعده كده:**\n• 15 دقيقة تسميع معاه قبل النوم.\n• شجّعه على اللي عمله، مش بس على الدرجة.\n• اسأله "إيه أصعب حاجة النهارده؟" بدل "ذاكرت؟"'],
+};
+let demoRun = 0;
+async function playDemo(k) {
+  const run = ++demoRun, box = $('demoMsgs'); box.innerHTML = '';
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const [q, a] = DEMOS[k];
+  const u = document.createElement('div'); u.className = 'msg user'; box.append(u);
+  for (let i = 1; i <= q.length; i++) { if (run !== demoRun) return; u.textContent = q.slice(0, i); await wait(28); }
+  await wait(300);
+  const m = document.createElement('div'); m.className = 'msg assistant'; m.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>'; box.append(m);
+  await wait(1100);
+  for (let i = 1; i <= a.length; i += 3) { if (run !== demoRun) return; m.innerHTML = md(a.slice(0, i)); await wait(14); }
+  m.innerHTML = md(a);
+}
+document.querySelectorAll('.demo .seg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.demo .seg button').forEach(x => x.classList.toggle('on', x === b)); playDemo(b.dataset.d); });
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { playDemo('t'); o.disconnect(); } }, { threshold: .3 }).observe($('demoMsgs'));
+
+// ---------- المميزات ----------
+$('bento').innerHTML = [
+  ['big', 'chart', 'var(--grad)', 'رسومات لحظية لكل حاجة', 'الحضور، الدخل والمصاريف، مستوى كل مجموعة — بتتحدث أول ما السكرتارية تسجّل.', `<div class="mini-chart">${[40, 55, 35, 70, 60, 85, 75, 95].map((h, i) => `<span class="${i > 4 ? 'hi' : ''}" style="height:${h}%"></span>`).join('')}</div>`],
+  ['', 'key', 'linear-gradient(135deg,#ffb020,#ff6b6b)', 'تفعيل بكود واتساب', 'حوّل، استلم كود، فعّل. الكود بيتمسح أول ما يستخدم.'],
+  ['', 'shield', 'linear-gradient(135deg,#12a150,#22c5a9)', 'صلاحيات لكل دور', 'السكرتارية مبتشوفش الفلوس الكبيرة، وولي الأمر بيشوف ولاده بس.'],
+  ['', 'phone', 'linear-gradient(135deg,#4f8bff,#5b4bff)', 'من الموبايل أو اللابتوب', 'سجّل الحضور من على باب السنتر.'],
+  ['', 'moon', 'linear-gradient(135deg,#334155,#0f1424)', 'وضع ليلي مريح', 'للمدرس اللي بيظبط حساباته بالليل.'],
+  ['big', 'sparkles', 'linear-gradient(135deg,#8b5cf6,#d946ef)', 'ذكاء اصطناعي بيتكلم مصري', 'مش أرقام وخلاص — المساعد بيقولك "يوسف محتاج تكلم أهله" ويكتبلك الرسالة كمان.', ''],
+].map(([c, i, g, t, d, x = '']) => `<div class="card reveal ${c}"><div class="ib" style="background:${g}">${ic(i, 24)}</div><h3>${t}</h3><p>${d}</p>${x}</div>`).join('');
+
+// ---------- الخطوات والأسئلة ----------
+$('steps').innerHTML = [
+  ['layers', 'اختار باقتك', 'وجرّب أول شهر مجاناً'],
+  ['chat', 'كلّمنا واتساب', 'وحوّل قيمة الاشتراك'],
+  ['key', 'استلم كود التفعيل', 'كود واحد بيتستخدم مرة واحدة'],
+  ['zap', 'ابدأ فوراً', 'ضيف مجموعاتك وطلابك'],
+].map(([i, t, s], n) => `<div class="step reveal"><div class="n">${ic(i, 26)}<em>${n + 1}</em></div><b>${t}</b><p>${s}</p></div>`).join('');
+$('faqList').innerHTML = [
+  ['الشهر المجاني ده بجد؟', 'أيوه. أي حساب جديد بياخد 30 يوم مجاناً في أي باقة. ولو اشتركت بكود من الأول، الشهر المجاني بيتضاف فوق مدة الاشتراك.'],
+  ['إزاي بشترك وبدفع؟', 'بتختار الباقة وتدوس "اشترك عن طريق واتساب"، بتحوّل المبلغ على 01551491614، وبنبعتلك كود تفعيل تكمل بيه.'],
+  ['أنا مدرس لوحدي من غير سكرتارية، ينفع؟', 'طبعاً — باقة "البسيط" معمولة ليك: إنت بتعمل دور المدرس والسكرتارية من نفس الحساب.'],
+  ['ولي الأمر بيدخل إزاي؟', 'برقم موبايله المسجّل عند المدرس بس، وبيشوف كل ولاده مرة واحدة حتى لو عند أكتر من مدرس.'],
+  ['ينفع أغيّر الباقة بعدين؟', 'أيوه، وإنت بتجدد بالكود بتقدر تختار أي باقة تانية.'],
+].map(([q, a]) => `<details class="reveal"><summary>${q}${ic('plus', 20)}</summary><p>${a}</p></details>`).join('');
+
+// ---------- الأسعار ----------
 const featureList = p => [
   [true, p.maxStudents ? `حتى ${p.maxStudents} طالب` : 'عدد طلاب غير محدود'],
-  [true, 'داشبورد المدرس + رسومات'],
-  [true, 'حضور وغياب، مدفوعات، مصاريف، امتحانات وتسميع'],
-  [!!p.secretaries, p.secretaries ? `حسابات سكرتارية (${p.secretaries})` : 'حسابات سكرتارية'],
-  [!!p.parents, p.parents === 'basic' ? 'بوابة ولي الأمر (حضور ومدفوعات)' : 'بوابة ولي الأمر ومتابعة كاملة للطلاب'],
-  [!!p.ai, p.ai === 'teacher' ? 'مساعد AI للمدرس يحلل كل طالب' : 'تحليل AI لكل طالب + مساعد لولي الأمر'],
+  [true, 'داشبورد المدرس برسومات'],
+  [true, 'حضور، مدفوعات، مصاريف، امتحانات وتسميع'],
+  [!!p.secretaries, p.secretaries ? `${p.secretaries} حساب سكرتارية` : 'حسابات سكرتارية'],
+  [!!p.parents, p.parents === 'basic' ? 'بوابة ولي أمر (حضور ومدفوعات)' : 'بوابة ولي أمر كاملة برسومات'],
+  [!!p.ai, p.ai === 'teacher' ? 'مساعد AI للمدرس' : p.ai ? 'AI للمدرس + ولي الأمر' : 'مساعد الذكاء الاصطناعي'],
 ];
-
 function renderPlans() {
-  document.getElementById('plans').innerHTML = PLANS.map(p => {
-    const price = billing === 'm' ? p.price : p.annualPrice;
-    return `<div class="card plan ${p.featured ? 'featured' : ''}">
-      ${p.featured ? '<span class="ribbon">الأقوى</span>' : ''}
-      <h3>${esc(p.name)}</h3><p class="muted small" style="min-height:42px">${esc(p.tagline)}</p>
-      <div class="price">${price.toLocaleString('ar-EG')} <small>ج.م / ${billing === 'm' ? 'شهر' : 'سنة'}</small></div>
-      ${billing === 'y' ? `<div class="small muted">بدل ${(p.price * 12).toLocaleString('ar-EG')} ج.م</div>` : ''}
-      <ul>${featureList(p).map(([y, t]) => `<li class="${y ? '' : 'no'}">${y ? '✔️' : '✖️'} ${t}</li>`).join('')}</ul>
+  $('plans').innerHTML = PLANS.map(p => {
+    const y = billing === 'y', price = y ? p.annualPrice : p.price;
+    return `<div class="card plan reveal in ${p.featured ? 'featured' : ''}">
+      ${p.featured ? `<span class="ribbon">${ic('crown', 14)} الأقوى</span>` : ''}
+      <h3>${esc(p.name)}</h3><div class="tag">${esc(p.tagline)}</div>
+      <div class="price">${price.toLocaleString('ar-EG')} <small>ج.م / ${y ? 'سنة' : 'شهر'}</small></div>
+      <div class="was">${y ? (p.price * 12).toLocaleString('ar-EG') + ' ج.م' : ''}</div>
+      <ul>${featureList(p).map(([ok, t]) => `<li class="${ok ? '' : 'no'}">${ic(ok ? 'checkCircle' : 'x', 18)}<span>${t}</span></li>`).join('')}</ul>
       <div class="btns">
-        <a class="btn wa" target="_blank" rel="noopener" href="${waLink(WA, `السلام عليكم، عايز أشترك في باقة "${p.name}" (${billing === 'm' ? p.price + ' ج.م شهرياً' : p.annualPrice + ' ج.م سنوياً'}) في منصة حصّة`)}">اشترك عن طريق واتساب</a>
-        <button class="btn soft" onclick="openSignup('${p.key}')">عندي كود / جرّب شهر مجاني</button>
+        <button class="btn ${p.featured ? 'grad' : ''}" onclick="openSignup('${p.key}')">${ic('gift', 16)} جرّب شهر مجاناً</button>
+        <a class="btn wa" target="_blank" rel="noopener" href="${waLink(WA, `السلام عليكم، عايز أشترك في باقة "${p.name}" (${y ? p.annualPrice + ' ج.م سنوياً' : p.price + ' ج.م شهرياً'}) في منصة حصّة`)}">${ic('chat', 16)} اشترك واتساب</a>
       </div></div>`;
   }).join('');
 }
+$('billSw').onclick = () => { billing = billing === 'm' ? 'y' : 'm'; $('billSw').classList.toggle('on', billing === 'y'); renderPlans(); };
 
-document.querySelectorAll('.toggle button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.toggle button').forEach(x => x.classList.toggle('on', x === b));
-  billing = b.dataset.b; renderPlans();
-});
-
+// ---------- التسجيل والدخول ----------
 function openSignup(planKey) {
-  modal('إنشاء حساب مدرس', `
+  if (!PLANS.length) return toast('لحظة… بنحمّل الباقات', true);
+  planKey ||= 'ai';
+  modal('ابدأ مع حصّة', `
+    <p class="muted" style="margin-top:-6px">أول 30 يوم مجاناً. ولو معاك كود تفعيل الشهر المجاني بيتضاف فوقه.</p>
     <form>
-      <div class="field"><label>الباقة</label><select name="plan">${PLANS.map(p => `<option value="${p.key}" ${p.key === planKey ? 'selected' : ''}>${esc(p.name)} — ${p.price} ج.م</option>`).join('')}</select></div>
-      <div class="field"><label>الاسم</label><input name="name" required></div>
-      <div class="row"><div class="field"><label>رقم الموبايل</label><input name="phone" inputmode="tel" required></div>
-      <div class="field"><label>المادة</label><input name="subject" placeholder="مثلاً: فيزياء"></div></div>
-      <div class="field"><label>الباسورد</label><input name="password" type="password" minlength="6" required></div>
-      <div class="field"><label>كود التفعيل (اللي استلمته على الواتساب)</label><input name="code" placeholder="سيبه فاضي لو عايز تجرب الشهر المجاني الأول"></div>
-      <p class="small muted">🎁 أول شهر مجاني لأي حساب — ولو معاك كود بيتضاف الشهر المجاني فوق مدة الاشتراك.</p>
-      <button class="btn" style="width:100%">إنشاء الحساب</button>
-    </form>`, (m) => {
+      <div class="field"><label>الباقة</label><select name="plan">${PLANS.map(p => `<option value="${p.key}" ${p.key === planKey ? 'selected' : ''}>${esc(p.name)} — ${p.price} ج.م/شهر</option>`).join('')}</select></div>
+      <div class="row"><div class="field"><label>اسمك</label><input name="name" required placeholder="أ/ أحمد علي"></div>
+      <div class="field"><label>المادة</label><input name="subject" placeholder="فيزياء"></div></div>
+      <div class="field"><label>رقم الموبايل</label><input name="phone" inputmode="tel" required placeholder="01xxxxxxxxx"></div>
+      <div class="field"><label>الباسورد</label><input name="password" type="password" minlength="6" required placeholder="6 حروف على الأقل"></div>
+      <div class="field"><label>كود التفعيل <span class="muted">(اختياري)</span></label><input name="code" placeholder="سيبه فاضي وابدأ بالشهر المجاني"></div>
+      <button class="btn grad lg block">${ic('zap', 18)} إنشاء حسابي</button>
+      <p class="small muted" style="text-align:center;margin:12px 0 0">عندك حساب؟ <a href="#" onclick="document.querySelector('.modal-bg').remove();openLogin();return false">سجّل دخول</a></p>
+    </form>`, m => {
     const f = m.querySelector('form');
     f.onsubmit = e => { e.preventDefault(); withBusy(f.querySelector('button'), async () => {
-      const r = await api('/register', { method: 'POST', body: formData(f) });
-      setToken(r.token); location.href = '/app.html';
-    }); };
+      const r = await api('/register', { method: 'POST', body: formData(f) }); setToken(r.token); location.href = '/app.html'; }); };
   });
 }
-
 function openLogin() {
-  modal('تسجيل الدخول (مدرس / سكرتارية)', `
+  modal('أهلاً بيك تاني 👋', `
     <form>
       <div class="field"><label>رقم الموبايل</label><input name="phone" inputmode="tel" required></div>
       <div class="field"><label>الباسورد</label><input name="password" type="password" required></div>
-      <button class="btn" style="width:100%">دخول</button>
-      <p class="small muted" style="text-align:center;margin-top:10px">ولي أمر؟ <a href="/parent.html">ادخل من هنا</a></p>
-    </form>`, (m) => {
+      <button class="btn lg block">دخول</button>
+      <p class="small muted" style="text-align:center;margin:12px 0 0">ولي أمر؟ <a href="/parent.html">ادخل برقمك من هنا</a> · جديد؟ <a href="#" onclick="document.querySelector('.modal-bg').remove();openSignup();return false">ابدأ مجاناً</a></p>
+    </form>`, m => {
     const f = m.querySelector('form');
     f.onsubmit = e => { e.preventDefault(); withBusy(f.querySelector('button'), async () => {
-      const r = await api('/login', { method: 'POST', body: formData(f) });
-      setToken(r.token); location.href = '/app.html';
-    }); };
+      const r = await api('/login', { method: 'POST', body: formData(f) }); setToken(r.token); location.href = '/app.html'; }); };
   });
 }
 
-api('/plans').then(d => { PLANS = d.plans; WA = d.whatsapp; TRIAL = d.trialDays; renderPlans(); });
+api('/plans').then(d => { PLANS = d.plans; WA = d.whatsapp; renderPlans(); }).catch(() => {});
+reveal();
 if (location.hash === '#login') openLogin();
 </script>
 </body>

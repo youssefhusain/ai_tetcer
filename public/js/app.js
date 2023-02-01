@@ -2,45 +2,79 @@
 let ME = null, GROUPS = [], STUDENTS = [];
 const charts = [];
 const $view = document.getElementById('view');
-const C = { brand: '#0f766e', brand2: '#14b8a6', accent: '#6d28d9', ok: '#16a34a', warn: '#d97706', bad: '#dc2626', grid: '#e4e8f0' };
-if (window.Chart) { Chart.defaults.font.family = 'Cairo'; Chart.defaults.color = '#66708a'; }
+const C = { brand: '#5b4bff', brand2: '#22c5a9', accent: '#8b5cf6', ok: '#12a150', warn: '#f0a020', bad: '#e0393e' };
+
+function applyChartTheme() {
+  if (!window.Chart) return;
+  Chart.defaults.font.family = "'IBM Plex Sans Arabic', sans-serif";
+  Chart.defaults.color = cssVar('--muted');
+  Chart.defaults.borderColor = cssVar('--line');
+}
+applyChartTheme();
+addEventListener('themechange', () => { applyChartTheme(); route(); });
 
 function chart(canvas, cfg) {
   const c = new Chart(canvas, { ...cfg, options: { responsive: true, maintainAspectRatio: false,
-    plugins: { legend: { position: 'bottom', rtl: true, textDirection: 'rtl', labels: { boxWidth: 12 } }, tooltip: { rtl: true, textDirection: 'rtl' } }, ...cfg.options } });
+    plugins: { legend: { position: 'bottom', rtl: true, textDirection: 'rtl', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', padding: 16 } },
+      tooltip: { rtl: true, textDirection: 'rtl', padding: 10, cornerRadius: 10, boxPadding: 4 } }, ...cfg.options } });
   charts.push(c); return c;
+}
+// تدرّج للأعمدة
+function gradFill(ctx, a, b) {
+  const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, ctx.chart.height || 260);
+  g.addColorStop(0, a); g.addColorStop(1, b); return g;
 }
 
 const isTeacher = () => ME.role === 'teacher';
 const hasAi = () => isTeacher() && !!ME.plan.ai;
 
 const ROUTES = [
-  { id: 'dashboard', label: 'الرئيسية', icon: '📊', show: () => true },
-  { id: 'groups', label: 'المجموعات', icon: '👥', show: () => true },
-  { id: 'students', label: 'الطلاب', icon: '🎓', show: () => true },
-  { id: 'attendance', label: 'الحضور والغياب', icon: '✅', show: () => true },
-  { id: 'payments', label: 'المدفوعات', icon: '💵', show: () => true },
-  { id: 'expenses', label: 'المصاريف', icon: '🧾', show: () => true },
-  { id: 'grades', label: 'الامتحانات والتسميع', icon: '📝', show: () => true },
-  { id: 'ai', label: 'المساعد الذكي', icon: '🤖', show: () => isTeacher() },
-  { id: 'staff', label: 'السكرتارية', icon: '🗂️', show: () => isTeacher() },
-  { id: 'subscription', label: 'الاشتراك', icon: '⭐', show: () => isTeacher() },
+  { sec: 'الرئيسية' },
+  { id: 'dashboard', label: 'نظرة عامة', icon: 'dashboard', show: () => true },
+  { id: 'groups', label: 'المجموعات', icon: 'users', show: () => true },
+  { id: 'students', label: 'الطلاب', icon: 'cap', show: () => true },
+  { sec: 'الشغل اليومي' },
+  { id: 'attendance', label: 'الحضور والغياب', icon: 'checkCircle', show: () => true },
+  { id: 'payments', label: 'المدفوعات', icon: 'wallet', show: () => true },
+  { id: 'expenses', label: 'المصاريف', icon: 'receipt', show: () => true },
+  { id: 'grades', label: 'الامتحانات والتسميع', icon: 'clipboard', show: () => true },
+  { sec: 'المدرس', show: () => isTeacher() },
+  { id: 'ai', label: 'المساعد الذكي', icon: 'sparkles', show: () => isTeacher(), locked: () => !ME.plan.ai },
+  { id: 'staff', label: 'السكرتارية', icon: 'userPlus', show: () => isTeacher(), locked: () => !ME.plan.secretaries },
+  { id: 'subscription', label: 'الاشتراك', icon: 'crown', show: () => isTeacher() },
 ];
+
+const kpi = (icon, label, value, sub = '', tone = '') =>
+  `<div class="card kpi fade-in ${tone}"><div class="ico">${ic(icon, 22)}</div><div class="l">${label}</div><div class="v">${value}</div>${sub ? `<div class="small muted">${sub}</div>` : ''}</div>`;
+const emptyState = (icon, title, sub = '') => `<div class="empty"><div class="ico">${ic(icon, 30)}</div><b>${title}</b>${sub ? `<div class="small" style="margin-top:4px">${sub}</div>` : ''}</div>`;
 
 async function boot() {
   if (!getToken()) return (location.href = '/#login');
   try { ME = await api('/me'); } catch { setToken(null); return (location.href = '/#login'); }
   if (ME.role === 'parent') return (location.href = '/parent.html');
-  document.getElementById('nav').innerHTML = ROUTES.filter(r => r.show()).map(r =>
-    `<a href="#${r.id}" data-r="${r.id}">${r.icon} ${r.label}${r.id === 'ai' && !ME.plan.ai ? ' 🔒' : ''}${r.id === 'staff' && !ME.plan.secretaries ? ' 🔒' : ''}</a>`).join('');
-  document.getElementById('who').innerHTML = `<div><b>${esc(ME.name)}</b></div>
-    <div>${isTeacher() ? 'مدرس' : 'سكرتارية — أ/ ' + esc(ME.teacher.name)}</div>
-    <div class="small">باقة: ${esc(ME.plan.name)}</div>
-    <a href="#" onclick="logout();return false" style="color:#fca5a5">تسجيل خروج</a>`;
+  document.getElementById('sideBrand').innerHTML = brand(34);
+  document.getElementById('themeSlot').innerHTML = themeBtn();
+  document.getElementById('menuBtn').innerHTML = ic('menu', 20);
+  document.getElementById('nav').innerHTML = ROUTES.filter(r => !r.show || r.show()).map(r => r.sec
+    ? `<div class="sec">${r.sec}</div>`
+    : `<a href="#${r.id}" data-r="${r.id}">${ic(r.icon, 19)}<span>${r.label}</span>${r.locked?.() ? `<span class="lock">${ic('key', 14)}</span>` : ''}</a>`).join('');
+  const total = ME.plan.key && ME.daysLeft > 0 ? Math.min(100, Math.round((ME.daysLeft / 30) * 100)) : 0;
+  document.getElementById('planBox').innerHTML = isTeacher() ? `
+    <div style="display:flex;justify-content:space-between;align-items:center"><b>باقة ${esc(ME.plan.name)}</b>${ic('crown', 16)}</div>
+    <div class="bar"><span style="width:${total}%"></span></div>
+    <div>${ME.daysLeft > 0 ? `باقي ${ME.daysLeft} يوم` : 'الاشتراك خلص'}</div>
+    <a class="btn sm block" style="margin-top:10px" href="#subscription">${ME.plan.ai ? 'جدّد الاشتراك' : 'رقّي لـ AI ✨'}</a>`
+    : `<b>سكرتارية</b><div>عند أ/ ${esc(ME.teacher.name)}</div>`;
+  document.getElementById('who').innerHTML = `${avatar(ME.name, 38)}<div><div class="nm">${esc(ME.name)}</div><div>${isTeacher() ? 'مدرس' + (ME.teacher.subject ? ' · ' + esc(ME.teacher.subject) : '') : 'سكرتارية'}</div></div>
+    <button class="icon-btn" onclick="logout()" title="تسجيل خروج">${ic('logout', 17)}</button>`;
   const b = document.getElementById('banner');
-  if (ME.daysLeft <= 0) b.innerHTML = `<div class="banner bad">الاشتراك خلص — ${isTeacher() ? '<a href="#subscription">جدّد بكود تفعيل</a>' : 'كلّم المدرس يجدد الاشتراك'}</div>`;
-  else if (ME.daysLeft <= 5) b.innerHTML = `<div class="banner warn">باقي ${ME.daysLeft} يوم على نهاية الاشتراك</div>`;
+  if (ME.daysLeft <= 0) b.innerHTML = `<div class="banner bad">${ic('alert', 18)} الاشتراك خلص — ${isTeacher() ? '<a href="#subscription">جدّد بكود تفعيل</a>' : 'كلّم المدرس يجدد الاشتراك'}</div>`;
+  else if (ME.daysLeft <= 5) b.innerHTML = `<div class="banner warn">${ic('clock', 18)} باقي ${ME.daysLeft} يوم على نهاية الاشتراك</div>`;
   window.onhashchange = route; route();
+}
+function toggleSide(open) {
+  document.getElementById('side').classList.toggle('open', open);
+  document.getElementById('scrim').classList.toggle('open', open);
 }
 
 async function logout() { try { await api('/logout', { method: 'POST' }); } catch {} setToken(null); location.href = '/'; }
@@ -50,8 +84,9 @@ async function refreshLists() {
 }
 
 async function route() {
+  if (!ME) return;
   charts.splice(0).forEach(c => c.destroy());
-  document.getElementById('side').classList.remove('open');
+  toggleSide(false);
   document.getElementById('topActions').innerHTML = '';
   let [id, arg] = (location.hash.slice(1) || 'dashboard').split('/');
   if (ME.daysLeft <= 0 && isTeacher()) id = 'subscription';
@@ -60,9 +95,9 @@ async function route() {
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === base));
   const fn = VIEWS[id] || VIEWS.dashboard;
   document.getElementById('title').textContent = (ROUTES.find(r => r.id === base) || {}).label || '';
-  $view.innerHTML = '<div class="empty">جاري التحميل...</div>';
-  try { await refreshLists(); await fn(arg); }
-  catch (e) { $view.innerHTML = `<div class="card empty">${esc(e.message)}</div>`; }
+  $view.innerHTML = '<div class="grid g4">' + '<div class="skeleton"></div>'.repeat(4) + '</div><div class="skeleton mt" style="height:280px"></div>';
+  try { await refreshLists(); await fn(arg); reveal($view); }
+  catch (e) { $view.innerHTML = `<div class="card">${emptyState('alert', esc(e.message))}</div>`; }
 }
 
 const groupOpts = (sel = '', all = false) => (all ? '<option value="">كل المجموعات</option>' : '<option value="">بدون مجموعة</option>')
@@ -70,45 +105,64 @@ const groupOpts = (sel = '', all = false) => (all ? '<option value="">كل ال�
 const groupName = id => GROUPS.find(g => g.id === id)?.name || '—';
 const studentOpts = (list = STUDENTS) => list.map(s => `<option value="${s.id}">${esc(s.name)} — ${esc(groupName(s.groupId))}</option>`).join('');
 
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? 'صباح الخير' : h < 18 ? 'مساء النور' : 'مساء الخير';
+}
+
 const VIEWS = {
   // ------------------------------------------------ الرئيسية
   async dashboard() {
     const s = await api('/stats');
-    const t = s.totals;
+    const t = s.totals, net = t.incomeMonth - t.expensesMonth;
+    document.getElementById('title').textContent = '';
+    const dateStr = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
     $view.innerHTML = `
-      ${ME.plan.key === 'solo' || ME.plan.key === 'solo_ai' ? '<div class="banner warn" style="background:var(--brand-soft);color:var(--brand)">النظام البسيط: إنت بتقوم بدور المدرس والسكرتارية من نفس الحساب.</div>' : ''}
-      <div class="grid g4">
-        <div class="card kpi"><div class="l">الطلاب</div><div class="v">${t.students}</div><div class="small muted">${ME.plan.maxStudents ? 'من ' + ME.plan.maxStudents : 'غير محدود'}</div></div>
-        <div class="card kpi"><div class="l">نسبة الحضور (30 يوم)</div><div class="v">${t.attendanceRate ?? '—'}${t.attendanceRate !== null ? '%' : ''}</div></div>
-        <div class="card kpi"><div class="l">دخل الشهر</div><div class="v">${money(t.incomeMonth)}</div><div class="small muted">${t.paidThisMonth} دفعوا · ${t.unpaidThisMonth} لسه</div></div>
-        <div class="card kpi"><div class="l">صافي الشهر</div><div class="v" style="color:${t.incomeMonth - t.expensesMonth >= 0 ? C.ok : C.bad}">${money(t.incomeMonth - t.expensesMonth)}</div><div class="small muted">مصاريف ${money(t.expensesMonth)}</div></div>
-      </div>
-      <div class="grid g2" style="margin-top:14px">
-        <div class="card"><h4>الحضور آخر 14 يوم</h4><div class="chart-box"><canvas id="cAtt"></canvas></div></div>
-        <div class="card"><h4>الدخل والمصاريف (6 شهور)</h4><div class="chart-box"><canvas id="cMoney"></canvas></div></div>
-      </div>
-      <div class="grid g2" style="margin-top:14px">
-        <div class="card"><h4>المجموعات — اختار مجموعة تشوف كل تفاصيلها</h4>
-          ${s.groupStats.length ? `<div class="table-wrap"><table><tr><th>المجموعة</th><th>الطلاب</th><th>الحضور</th><th>دفعوا الشهر</th></tr>
-          ${s.groupStats.map(g => `<tr class="click" onclick="location.hash='group/${g.id}'"><td><b>${esc(g.name)}</b><div class="small muted">${esc(g.schedule)}</div></td><td>${g.students}</td><td>${pctBadge(g.attendanceRate)}</td><td>${g.paid}/${g.students}</td></tr>`).join('')}</table></div>`
-          : '<div class="empty">مفيش مجموعات لسه — <a href="#groups">أضف مجموعة</a></div>'}
+      <div class="hello fade-in">
+        <div><h2>${greeting()}، ${isTeacher() ? 'أ/ ' : ''}${esc(ME.name)} 👋</h2><p>${dateStr} · ${t.students ? `عندك ${t.students} طالب في ${t.groups} مجموعة` : 'يلا نبدأ — ضيف أول مجموعة وأول طالب'}</p></div>
+        <div class="acts">
+          <a class="btn" href="#attendance">${ic('checkCircle', 17)} سجّل حضور</a>
+          <a class="btn" href="#payments">${ic('wallet', 17)} سجّل دفع</a>
+          <button class="btn" onclick="studentForm()">${ic('userPlus', 17)} طالب جديد</button>
         </div>
-        <div class="card"><h4>⚠️ طلاب محتاجين متابعة</h4>
-          ${s.watch.length ? s.watch.map(w => `<div class="att-row click" style="cursor:pointer" onclick="location.hash='student/${w.id}'"><b>${esc(w.name)}</b><span>${w.reasons.map(r => `<span class="badge bad">${esc(r)}</span>`).join(' ')}</span></div>`).join('')
-          : '<div class="empty">كله تمام 👌</div>'}
+      </div>
+      ${ME.plan.key === 'solo' || ME.plan.key === 'solo_ai' ? `<div class="banner info">${ic('layers', 18)} النظام البسيط: إنت بتقوم بدور المدرس والسكرتارية من نفس الحساب.</div>` : ''}
+      <div class="grid g4">
+        ${kpi('cap', 'الطلاب', t.students, ME.plan.maxStudents ? `من ${ME.plan.maxStudents} في باقتك` : 'غير محدود')}
+        ${kpi('checkCircle', 'نسبة الحضور (30 يوم)', t.attendanceRate === null ? '—' : t.attendanceRate + '%', '', t.attendanceRate === null ? 'tone-teal' : t.attendanceRate >= 75 ? 'tone-ok' : t.attendanceRate >= 50 ? 'tone-warn' : 'tone-bad')}
+        ${kpi('wallet', 'دخل الشهر', money(t.incomeMonth), `${t.paidThisMonth} دفعوا · ${t.unpaidThisMonth} لسه`, 'tone-teal')}
+        ${kpi('trend', 'صافي الشهر', money(net), `مصاريف ${money(t.expensesMonth)}`, net >= 0 ? 'tone-ok' : 'tone-bad')}
+      </div>
+      <div class="grid g2 mt">
+        <div class="card reveal"><h4>${ic('chart', 18)} الحضور آخر 14 يوم</h4><div class="chart-box"><canvas id="cAtt"></canvas></div></div>
+        <div class="card reveal"><h4>${ic('wallet', 18)} الدخل والمصاريف (6 شهور)</h4><div class="chart-box"><canvas id="cMoney"></canvas></div></div>
+      </div>
+      <div class="grid g2 mt">
+        <div class="card reveal"><h4>${ic('users', 18)} المجموعات <span class="small muted" style="font-weight:500">— اختار مجموعة تشوف كل تفاصيلها</span></h4>
+          ${s.groupStats.length ? `<div style="display:grid;gap:8px">${s.groupStats.map(g => `
+            <a class="att-row" style="color:inherit;border:1px solid var(--line);border-radius:14px;padding:10px 14px" href="#group/${g.id}">
+              <div style="display:flex;gap:12px;align-items:center">${ring(g.attendanceRate, 48, toneFor(g.attendanceRate))}<div><b>${esc(g.name)}</b><div class="small muted">${esc(g.schedule || 'بدون مواعيد')} · ${g.students} طالب</div></div></div>
+              <span class="badge ${g.paid === g.students && g.students ? 'ok' : 'warn'}">${g.paid}/${g.students} دفعوا</span></a>`).join('')}</div>`
+          : emptyState('users', 'مفيش مجموعات لسه', '<a href="#groups">أضف أول مجموعة</a>')}
+        </div>
+        <div class="card reveal"><h4 style="color:var(--bad)">${ic('alert', 18)} طلاب محتاجين متابعة</h4>
+          ${s.watch.length ? s.watch.map(w => `<a class="att-row" style="color:inherit" href="#student/${w.id}"><div class="cell-user">${avatar(w.name, 36)}<b>${esc(w.name)}</b></div><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${w.reasons.map(r => `<span class="badge bad">${esc(r)}</span>`).join('')}</span></a>`).join('')
+          : emptyState('heart', 'كله تمام 👌', 'مفيش طالب عنده مشاكل في الحضور والدرجات والدفع مع بعض')}
+          ${hasAi() && s.watch.length ? `<a class="btn accent sm" style="margin-top:12px" href="#ai">${ic('sparkles', 15)} اسأل المساعد عنهم</a>` : ''}
         </div>
       </div>`;
     chart(document.getElementById('cAtt'), { type: 'bar', data: {
-      labels: s.days.map(d => d.date.slice(5)),
-      datasets: [{ label: 'حاضر', data: s.days.map(d => d.present), backgroundColor: C.brand2, borderRadius: 4 },
-                 { label: 'غايب', data: s.days.map(d => d.absent), backgroundColor: C.bad, borderRadius: 4 }] },
-      options: { scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } } });
+      labels: s.days.map(d => new Date(d.date).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })),
+      datasets: [{ label: 'حاضر', data: s.days.map(d => d.present), backgroundColor: c => gradFill(c, '#2fd8bb', '#12a89a'), borderRadius: 8, borderSkipped: false },
+                 { label: 'غايب', data: s.days.map(d => d.absent), backgroundColor: C.bad, borderRadius: 8, borderSkipped: false }] },
+      options: { scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: cssVar('--line') } } } } });
     chart(document.getElementById('cMoney'), { type: 'bar', data: {
-      labels: s.months.map(m => m.month),
-      datasets: [{ label: 'الدخل', data: s.months.map(m => m.income), backgroundColor: C.brand, borderRadius: 4 },
-                 { label: 'المصاريف', data: s.months.map(m => m.expenses), backgroundColor: C.warn, borderRadius: 4 }] },
-      options: { scales: { x: { grid: { display: false } }, y: { beginAtZero: true } } } });
+      labels: s.months.map(m => new Date(m.month + '-01').toLocaleDateString('ar-EG', { month: 'short' })),
+      datasets: [{ label: 'الدخل', data: s.months.map(m => m.income), backgroundColor: c => gradFill(c, '#7c6cff', '#4f8bff'), borderRadius: 8, borderSkipped: false, maxBarThickness: 34 },
+                 { label: 'المصاريف', data: s.months.map(m => m.expenses), backgroundColor: C.warn, borderRadius: 8, borderSkipped: false, maxBarThickness: 34 }] },
+      options: { scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: cssVar('--line') } } } } });
   },
+
 
   // ------------------------------------------------ المجموعات
   async groups() {
@@ -122,12 +176,13 @@ const VIEWS = {
           <button class="btn">إضافة</button>
         </form></div>
       <div class="grid g3">${GROUPS.map(g => `
-        <div class="card"><h3>${esc(g.name)}</h3>
-          <div class="muted small">${esc(g.schedule || 'بدون مواعيد')} ${g.grade ? '· ' + esc(g.grade) : ''}</div>
-          <p>${g.students} طالب · ${money(g.fee)} شهرياً</p>
+        <div class="card group-card reveal">
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span style="width:48px;height:48px;border-radius:15px;background:var(--grad);color:#fff;display:grid;place-items:center">${ic('users', 22)}</span>
+          <div><h3 style="margin:0">${esc(g.name)}</h3><div class="muted small">${ic('calendar', 13)} ${esc(g.schedule || 'بدون مواعيد')} ${g.grade ? '· ' + esc(g.grade) : ''}</div></div></div>
+          <div style="display:flex;gap:8px;margin-bottom:14px"><span class="badge">${g.students} طالب</span><span class="badge ok">${money(g.fee)} / شهر</span></div>
           <div class="row"><a class="btn sm" href="#group/${g.id}">افتح المجموعة</a>
           ${isTeacher() ? `<button class="btn danger sm" onclick="delGroup('${g.id}')">مسح</button>` : ''}</div>
-        </div>`).join('') || '<div class="card empty">مفيش مجموعات لسه</div>'}</div>`;
+        </div>`).join('') || `<div class="card">${emptyState('users', 'مفيش مجموعات لسه', 'ابدأ بإضافة أول مجموعة من الفورم اللي فوق')}</div>`}</div>`;
     const f = document.getElementById('fG');
     f.onsubmit = e => { e.preventDefault(); withBusy(f.querySelector('button'), async () => {
       await api('/groups', { method: 'POST', body: formData(f) }); toast('اتضافت المجموعة'); route(); }); };
@@ -151,7 +206,7 @@ const VIEWS = {
         <div class="card"><h4>الحضور في آخر الحصص</h4><div class="chart-box"><canvas id="cS"></canvas></div></div>
         <div class="card"><h4>مستوى الطلاب (متوسط الامتحانات)</h4><div class="chart-box"><canvas id="cL"></canvas></div></div>
       </div>
-      ${hasAi() ? `<div class="card" style="margin-top:14px"><div class="row" style="align-items:center"><h4 style="margin:0">🤖 تحليل المجموعة بالذكاء الاصطناعي</h4>
+      ${hasAi() ? `<div class="card" style="margin-top:14px"><div class="row" style="align-items:center"><h4 style="margin:0;color:var(--ai)">${ic('sparkles', 18)} تحليل المجموعة بالذكاء الاصطناعي</h4>
         <button class="btn accent sm" id="aiG">حلل المجموعة</button></div><div id="aiGOut"></div></div>` : ''}
       <div class="card" style="margin-top:14px"><h4>طلاب المجموعة</h4><div class="table-wrap"><table>
         <tr><th>الطالب</th><th>الحضور</th><th>الغياب</th><th>امتحانات</th><th>تسميع</th><th>دفع الشهر</th></tr>
@@ -177,13 +232,13 @@ const VIEWS = {
   async students() {
     document.getElementById('topActions').innerHTML = `<button class="btn" onclick="studentForm()">+ طالب جديد</button>`;
     $view.innerHTML = `<div class="card">
-      <div class="row" style="margin-bottom:10px"><div><input id="q" placeholder="🔍 دوّر بالاسم أو الكود أو الرقم"></div><div><select id="fg">${groupOpts('', true)}</select></div></div>
+      <div class="row" style="margin-bottom:10px"><div><input id="q" placeholder="دوّر بالاسم أو الكود أو الرقم"></div><div><select id="fg">${groupOpts('', true)}</select></div></div>
       <div class="table-wrap"><table id="tS"></table></div></div>`;
     const draw = () => {
       const q = document.getElementById('q').value.trim(), g = document.getElementById('fg').value;
       const list = STUDENTS.filter(s => (!g || s.groupId === g) && (!q || [s.name, s.code, s.phone, s.parentPhone].join(' ').includes(q)));
       document.getElementById('tS').innerHTML = `<tr><th>الاسم</th><th>الكود</th><th>المجموعة</th><th>موبايل ولي الأمر</th><th>الشهر</th><th></th></tr>` +
-        (list.map(s => `<tr class="click" onclick="location.hash='student/${s.id}'"><td><b>${esc(s.name)}</b></td><td>${s.code}</td><td>${esc(groupName(s.groupId))}</td>
+        (list.map(s => `<tr class="click" onclick="location.hash='student/${s.id}'"><td><div class="cell-user">${avatar(s.name, 34)}<b>${esc(s.name)}</b></div></td><td>${s.code}</td><td>${esc(groupName(s.groupId))}</td>
           <td>${esc(s.parentPhone || '—')}</td><td>${s.paidThisMonth ? '<span class="badge ok">دفع</span>' : '<span class="badge bad">لسه</span>'}</td>
           <td><button class="btn soft sm" onclick="event.stopPropagation();studentForm('${s.id}')">تعديل</button></td></tr>`).join('')
           || '<tr><td colspan="6" class="empty">مفيش طلاب</td></tr>');
@@ -204,7 +259,7 @@ const VIEWS = {
         <div class="card kpi"><div class="l">المدفوع</div><div class="v">${money(r.payments.total)}</div><div class="small">${r.payments.paidThisMonth ? '<span class="badge ok">دفع الشهر</span>' : '<span class="badge bad">لسه مدفعش الشهر</span>'}</div></div>
       </div>
       <div class="grid g2" style="margin-top:14px">
-        <div class="card"><h4>بيانات الطالب</h4>
+        <div class="card"><h4>${ic('user', 18)} بيانات الطالب</h4>
           <p>المجموعة: <b>${esc(r.group?.name || '—')}</b><br>كود الطالب: <b>${s.code}</b><br>
           موبايل الطالب: ${esc(s.phone || '—')}<br>موبايل ولي الأمر: ${esc(s.parentPhone || '—')}<br>المدرسة: ${esc(s.school || '—')}<br>ملاحظات: ${esc(s.notes || '—')}</p>
           ${ME.plan.parents ? `<p class="small muted">${s.parentPhone ? `ولي الأمر يدخل من <b>${location.origin}/parent.html</b> برقم موبايله بس (<b>${esc(s.parentPhone)}</b>) ويشوف كل ولاده.` : 'اكتب موبايل ولي الأمر عشان يقدر يدخل يتابع.'}</p>` : ''}
@@ -213,16 +268,16 @@ const VIEWS = {
         <div class="card"><h4>الدرجات عبر الوقت</h4><div class="chart-box"><canvas id="cG"></canvas></div></div>
       </div>
       ${isTeacher() ? `<div class="card" style="margin-top:14px">
-        <div class="row" style="align-items:center"><h4 style="margin:0">🤖 فهم الطالب بالذكاء الاصطناعي</h4>
+        <div class="row" style="align-items:center"><h4 style="margin:0;color:var(--ai)">${ic('sparkles', 18)} فهم الطالب بالذكاء الاصطناعي</h4>
         ${hasAi() ? `<button class="btn accent sm" id="aiS">حلل الطالب</button><button class="btn soft sm" onclick="location.hash='ai';setTimeout(()=>{document.getElementById('aiStudent').value='${s.id}'},300)">اسأل عنه</button>`
-        : `<a class="btn soft sm" href="#subscription">🔒 متاح في باقات الذكاء الاصطناعي</a>`}</div><div id="aiSOut"></div></div>` : ''}
+        : `<a class="btn soft sm" href="#subscription">${ic('key', 15)} متاح في باقات الذكاء الاصطناعي</a>`}</div><div id="aiSOut"></div></div>` : ''}
       <div class="grid g2" style="margin-top:14px">
-        <div class="card"><h4>سجل الحضور</h4><div class="table-wrap" style="max-height:300px;overflow:auto"><table>
+        <div class="card"><h4>${ic('checkCircle', 18)} سجل الحضور</h4><div class="table-wrap" style="max-height:300px;overflow:auto"><table>
           ${r.attendance.list.slice().reverse().map(a => `<tr><td>${a.date}</td><td>${{ present: '<span class="badge ok">حاضر</span>', late: '<span class="badge warn">متأخر</span>', absent: '<span class="badge bad">غايب</span>' }[a.status]}</td></tr>`).join('') || '<tr><td class="empty">مفيش</td></tr>'}</table></div></div>
-        <div class="card"><h4>الدرجات</h4><div class="table-wrap" style="max-height:300px;overflow:auto"><table>
+        <div class="card"><h4>${ic('clipboard', 18)} الدرجات</h4><div class="table-wrap" style="max-height:300px;overflow:auto"><table>
           ${r.grades.list.slice().reverse().map(g => `<tr><td>${g.date}</td><td>${g.type === 'exam' ? 'امتحان' : 'تسميع'}: ${esc(g.title)}</td><td>${g.score}/${g.max}</td><td>${pctBadge(g.pct)}</td></tr>`).join('') || '<tr><td class="empty">مفيش</td></tr>'}</table></div></div>
       </div>
-      <div class="card" style="margin-top:14px"><h4>المدفوعات</h4><table>
+      <div class="card" style="margin-top:14px"><h4>${ic('wallet', 18)} المدفوعات</h4><table>
         ${r.payments.list.map(p => `<tr><td>${p.date}</td><td>شهر ${p.month}</td><td>${money(p.amount)}</td><td class="small muted">${esc(p.note)}</td></tr>`).join('') || '<tr><td class="empty">مفيش</td></tr>'}</table></div>
       <div style="margin-top:14px"><button class="btn danger sm" onclick="delStudent('${s.id}')">مسح الطالب نهائياً</button></div>`;
     const ex = r.grades.list.filter(g => g.type === 'exam'), rc = r.grades.list.filter(g => g.type === 'recitation');
@@ -246,7 +301,7 @@ const VIEWS = {
       <button class="btn soft" id="allP">الكل حاضر</button></div>
       <div id="aList" style="margin-top:12px"></div>
       <button class="btn" id="aSave" style="margin-top:12px">حفظ الحضور</button></div>`;
-    if (!GROUPS.length) { $view.innerHTML = '<div class="card empty">أضف مجموعة الأول من <a href="#groups">المجموعات</a></div>'; return; }
+    if (!GROUPS.length) { $view.innerHTML = `<div class="card">${emptyState('users', 'أضف مجموعة الأول', 'من صفحة <a href="#groups">المجموعات</a>')}</div>`; return; }
     const load = async () => {
       const g = document.getElementById('ag').value, d = document.getElementById('ad').value;
       const existing = await api(`/attendance?date=${d}`);
@@ -266,7 +321,7 @@ const VIEWS = {
       const records = [...document.querySelectorAll('.att-row')].map(r => ({ studentId: r.dataset.id, status: r.querySelector('button.on')?.dataset.v })).filter(r => r.status);
       if (!records.length) return toast('حدد حضور الطلاب الأول', true);
       await api('/attendance', { method: 'POST', body: { date: document.getElementById('ad').value, groupId: document.getElementById('ag').value, records } });
-      toast(`اتسجل حضور ${records.length} طالب ✔️`);
+      toast(`اتسجل حضور ${records.length} طالب`);
     });
     load();
   },
@@ -299,7 +354,7 @@ const VIEWS = {
     document.getElementById('pm').onchange = load; load();
     const f = document.getElementById('fP');
     f.onsubmit = e => { e.preventDefault(); withBusy(f.querySelector('button'), async () => {
-      await api('/payments', { method: 'POST', body: formData(f) }); toast('اتسجل الدفع ✔️'); load(); }); };
+      await api('/payments', { method: 'POST', body: formData(f) }); toast('اتسجل الدفع'); load(); }); };
   },
 
   // ------------------------------------------------ المصاريف
@@ -333,7 +388,7 @@ const VIEWS = {
 
   // ------------------------------------------------ الامتحانات والتسميع
   async grades() {
-    if (!GROUPS.length) { $view.innerHTML = '<div class="card empty">أضف مجموعة الأول من <a href="#groups">المجموعات</a></div>'; return; }
+    if (!GROUPS.length) { $view.innerHTML = `<div class="card">${emptyState('users', 'أضف مجموعة الأول', 'من صفحة <a href="#groups">المجموعات</a>')}</div>`; return; }
     $view.innerHTML = `
       <div class="card" style="margin-bottom:14px"><h4>رصد درجات</h4>
         <div class="row"><div><label>النوع</label><select id="gt"><option value="exam">امتحان</option><option value="recitation">تسميع</option></select></div>
@@ -363,17 +418,17 @@ const VIEWS = {
       if (records.some(r => +r.score > max)) return toast('في درجة أكبر من الدرجة النهائية', true);
       const res = await api('/grades', { method: 'POST', body: { type: document.getElementById('gt').value, groupId: document.getElementById('gg').value,
         title: document.getElementById('gti').value, max, date: document.getElementById('gd').value, records } });
-      toast(`اتحفظت ${res.saved} درجة ✔️`); drawInputs(); loadRecent();
+      toast(`اتحفظت ${res.saved} درجة`); drawInputs(); loadRecent();
     });
   },
 
   // ------------------------------------------------ المساعد الذكي
   async ai() {
     if (!ME.plan.ai) {
-      $view.innerHTML = `<div class="card empty"><h3>🤖 المساعد الذكي</h3><p>اسأل عن أي طالب، اعرف مين محتاج متابعة، وخد خطة تطوير لكل طالب.</p>
+      $view.innerHTML = `<div class="card empty ai-card"><div class="ico" style="background:var(--ai-soft);color:var(--ai)">${ic('sparkles', 30)}</div><h3>المساعد الذكي</h3><p>اسأل عن أي طالب، اعرف مين محتاج متابعة، وخد خطة تطوير لكل طالب.</p>
         <p>متاح في باقة <b>البسيط الذكي</b> و<b>الذكي AI</b>.</p><a class="btn accent" href="#subscription">رقّي باقتك</a></div>`; return;
     }
-    $view.innerHTML = `<div class="card chat">
+    $view.innerHTML = `<div class="card chat ai-card">
       <div class="row" style="margin-bottom:8px"><div><label>اسأل عن</label><select id="aiStudent"><option value="">كل الطلاب</option>${studentOpts()}</select></div>
       <div><label>أو مجموعة</label><select id="aiGroup">${groupOpts('', true)}</select></div></div>
       <div class="chips">${['مين أكتر طلاب محتاجين متابعة وليه؟', 'مين المتفوقين؟', 'حلل الطالب ده وقولي أطوره إزاي', 'اكتبلي رسالة لولي الأمر', 'مين بيغيب كتير؟'].map(q => `<button class="chip">${q}</button>`).join('')}</div>
@@ -385,11 +440,11 @@ const VIEWS = {
     const add = (role, text) => { const d = document.createElement('div'); d.className = 'msg ' + role; d.innerHTML = role === 'assistant' ? md(text) : esc(text); box.appendChild(d); box.scrollTop = box.scrollHeight; return d; };
     const send = async q => {
       if (!q.trim()) return;
-      add('user', q); const wait = add('assistant', '... بيفكر');
+      add('user', q); const wait = add('assistant', ''); wait.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
       try {
         const r = await api('/ai/chat', { method: 'POST', body: { message: q, history, studentId: document.getElementById('aiStudent').value, groupId: document.getElementById('aiGroup').value } });
         wait.innerHTML = md(r.reply); history.push({ role: 'user', text: q }, { role: 'assistant', text: r.reply });
-      } catch (e) { wait.innerHTML = '⚠️ ' + esc(e.message); }
+      } catch (e) { wait.innerHTML = ic('alert', 16) + ' ' + esc(e.message); }
       box.scrollTop = box.scrollHeight;
     };
     document.querySelectorAll('.chip').forEach(c => c.onclick = () => send(c.textContent));
@@ -400,7 +455,7 @@ const VIEWS = {
   // ------------------------------------------------ السكرتارية
   async staff() {
     if (!ME.plan.secretaries) {
-      $view.innerHTML = `<div class="card empty"><h3>إنت على النظام البسيط</h3><p>في الباقة دي إنت بتقوم بدور المدرس والسكرتارية بنفسك — كل الصفحات مفتوحة ليك.</p>
+      $view.innerHTML = `<div class="card empty"><div class="ico">${ic('layers', 30)}</div><h3>إنت على النظام البسيط</h3><p>في الباقة دي إنت بتقوم بدور المدرس والسكرتارية بنفسك — كل الصفحات مفتوحة ليك.</p>
         <p>لو عايز تضيف سكرتارية رقّي لباقة <b>المدرس + السكرتارية</b> أو أعلى.</p><a class="btn" href="#subscription">رقّي باقتك</a></div>`; return;
     }
     const list = await api('/staff');
@@ -439,7 +494,7 @@ const VIEWS = {
     const f = document.getElementById('fR');
     f.onsubmit = e => { e.preventDefault(); withBusy(f.querySelector('button'), async () => {
       await api('/subscription/redeem', { method: 'POST', body: formData(f) });
-      toast('اتفعّل الاشتراك ✔️'); ME = await api('/me'); location.hash = 'dashboard'; location.reload(); }); };
+      toast('اتفعّل الاشتراك'); ME = await api('/me'); location.hash = 'dashboard'; location.reload(); }); };
   },
 };
 

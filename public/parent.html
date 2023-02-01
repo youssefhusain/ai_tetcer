@@ -1,45 +1,78 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-token-key="hessa_parent_token">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حصّة — بوابة ولي الأمر</title>
+<title>حصّة — متابعة ولادك</title>
+<meta name="theme-color" content="#120d33">
+<script>try{const t=localStorage.getItem('hessa_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
 <style>
-  .wrap { max-width: 1000px; margin: auto; padding: 20px 16px; }
-  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-  .logo { font-size: 24px; font-weight: 800; } .logo span { color: var(--brand-2); }
-  .login { max-width: 420px; margin: 40px auto; }
-  .kids { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
-  .kid { cursor: pointer; border: 2px solid var(--line); transition: .15s; }
-  .kid:hover { border-color: var(--brand-2); }
-  .kid.on { border-color: var(--brand); background: var(--brand-soft); }
-  .kid h4 { margin: 0; }
-  .kid .stats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .wrap { max-width: 1080px; margin: auto; padding: 20px 18px 60px; }
+  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 10px; }
+  .head .acts { display: flex; gap: 8px; }
+  /* login */
+  .login-wrap { min-height: calc(100vh - 120px); display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 28px; overflow: hidden; box-shadow: var(--shadow-lg); border: 1px solid var(--line); }
+  .login-art { background: radial-gradient(500px 300px at 80% 10%, #5b4bff, transparent 60%), radial-gradient(400px 300px at 0% 100%, #22c5a9, transparent 60%), #0d0a2b; color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+  .login-art h1 { font-size: clamp(28px, 3.4vw, 40px); }
+  .login-art p { color: rgba(255,255,255,.75); font-size: 17px; }
+  .login-art .floats { display: grid; gap: 10px; margin-top: 26px; max-width: 340px; }
+  .login-art .fl { display: flex; gap: 10px; align-items: center; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 10px 14px; font-weight: 600; backdrop-filter: blur(6px); }
+  .login-art .fl:nth-child(2) { margin-inline-start: 30px; } .login-art .fl:nth-child(3) { margin-inline-start: 10px; }
+  .login-form { background: var(--card); padding: 48px; display: flex; flex-direction: column; justify-content: center; }
+  .login-form input { font-size: 20px; padding: 14px 16px; letter-spacing: .06em; text-align: center; direction: ltr; }
+  @media (max-width: 820px) { .login-wrap { grid-template-columns: 1fr; } .login-art, .login-form { padding: 30px 24px; } }
+  /* children */
+  .kids { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-bottom: 18px; }
+  .kid { cursor: pointer; border: 2px solid var(--line); transition: transform .15s, border-color .15s, box-shadow .15s; display: flex; gap: 14px; align-items: center; padding: 16px; }
+  .kid:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--brand) 40%, var(--line)); }
+  .kid.on { border-color: var(--brand); box-shadow: 0 16px 36px -18px rgba(91,75,255,.6); background: linear-gradient(160deg, color-mix(in srgb, var(--brand) 7%, var(--card)), var(--card)); }
+  .kid .info { flex: 1; min-width: 0; }
+  .kid h4 { margin: 0; font-size: 17px; }
+  .kid .rings { display: flex; gap: 4px; text-align: center; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .sec-h { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 12px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="head"><a href="/" class="logo" style="color:var(--ink)">حصّ<span>ة</span> <span class="small muted" style="color:var(--muted)">ولي الأمر</span></a>
-    <button class="btn ghost sm hidden" id="out">خروج</button></div>
+  <div class="head"><a href="/" id="brand"></a><div class="acts"><span id="themeSlot"></span><button class="btn ghost sm hidden" id="out"></button></div></div>
   <div id="view"></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="/js/common.js"></script>
 <script>
 const $v = document.getElementById('view');
-if (window.Chart) { Chart.defaults.font.family = 'Cairo'; Chart.defaults.plugins.legend.rtl = true; Chart.defaults.plugins.legend.textDirection = 'rtl'; }
+document.getElementById('brand').innerHTML = brand(34);
+document.getElementById('themeSlot').innerHTML = themeBtn();
+document.getElementById('out').innerHTML = ic('logout', 16) + ' خروج';
+function chartTheme() { if (!window.Chart) return; Chart.defaults.font.family = "'IBM Plex Sans Arabic', sans-serif"; Chart.defaults.color = cssVar('--muted'); Chart.defaults.borderColor = cssVar('--line'); Chart.defaults.plugins.legend.rtl = true; Chart.defaults.plugins.legend.textDirection = 'rtl'; }
+chartTheme(); addEventListener('themechange', () => { chartTheme(); if (KIDS.length) render(); });
 let KIDS = [], current = null, charts = [];
-const chatHistory = {}; // لكل اختيار (ولد معين أو "الكل") محادثة لوحده
+const chatHistory = {};
 
 function showLogin() {
   document.getElementById('out').classList.add('hidden');
-  $v.innerHTML = `<div class="card login"><h3>متابعة ولادك</h3>
-    <p class="muted small">اكتب رقم موبايلك المسجّل عند المدرس، وهتشوف بيانات كل ولادك مرة واحدة.</p>
-    <form><div class="field"><label>رقم موبايل ولي الأمر</label><input name="parentPhone" inputmode="tel" placeholder="01xxxxxxxxx" required autofocus></div>
-    <button class="btn" style="width:100%">دخول</button></form></div>`;
+  $v.innerHTML = `<div class="login-wrap fade-in">
+    <div class="login-art">
+      <h1>متطمّن على ولادك…<br>من غير ما تتصل.</h1>
+      <p>حضورهم، درجاتهم، ومدفوعاتهم — وكمان مساعد يفهّمك تساعدهم إزاي.</p>
+      <div class="floats">
+        <div class="fl">${ic('checkCircle', 18)} عمر حضر حصة النهارده</div>
+        <div class="fl">${ic('clipboard', 18)} ليلى جابت 18/20 في الامتحان</div>
+        <div class="fl">${ic('sparkles', 18)} نصيحة: 15 دقيقة تسميع قبل النوم</div>
+      </div>
+    </div>
+    <div class="login-form">
+      <span class="eyebrow" style="align-self:flex-start;display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--brand-ink);background:var(--brand-soft);padding:6px 14px;border-radius:99px;margin-bottom:14px">${ic('heart', 14)} بوابة ولي الأمر</span>
+      <h2>ادخل برقم موبايلك</h2>
+      <p class="muted" style="margin-top:0">نفس الرقم اللي مسجّل عند المدرس — وهتشوف كل ولادك مرة واحدة.</p>
+      <form><div class="field"><input name="parentPhone" inputmode="tel" placeholder="01xxxxxxxxx" required autofocus aria-label="رقم موبايل ولي الأمر"></div>
+      <button class="btn grad lg block">${ic('arrow', 18)} شوف ولادك</button></form>
+      <p class="small muted" style="margin-top:16px">${ic('shield', 14)} بتشوف ولادك إنت بس.</p>
+    </div></div>`;
   const f = $v.querySelector('form');
   f.onsubmit = e => { e.preventDefault(); withBusy(f.querySelector('button'), async () => {
     const r = await api('/parent/login', { method: 'POST', body: formData(f) }); setToken(r.token); load(); }); };
@@ -55,20 +88,23 @@ async function load() {
 
 const attBadge = s => ({ present: '<span class="badge ok">حاضر</span>', late: '<span class="badge warn">متأخر</span>', absent: '<span class="badge bad">غايب</span>' }[s]);
 const pct = v => v === null || v === undefined ? '—' : v + '%';
+const kpi = (icon, label, value, sub = '', tone = '') => `<div class="card kpi ${tone}"><div class="ico">${ic(icon, 22)}</div><div class="l">${label}</div><div class="v">${value}</div>${sub ? `<div class="small muted">${sub}</div>` : ''}</div>`;
 
 function render() {
   charts.splice(0).forEach(c => c.destroy());
   const anyAi = KIDS.some(k => k.ai);
   const d = KIDS.find(k => k.id === current);
+  const h = new Date().getHours();
   $v.innerHTML = `
-    <h3>ولادك (${KIDS.length})</h3>
+    <div class="hello fade-in"><div><h2>${h < 12 ? 'صباح الخير' : 'مساء الخير'} 👋</h2><p>ده ملخص ${KIDS.length > 1 ? `ولادك الـ ${KIDS.length}` : 'ابنك'} لحد النهارده.</p></div></div>
     <div class="kids">${KIDS.map(k => `
       <div class="card kid ${k.id === current ? 'on' : ''}" data-id="${k.id}">
-        <h4>${esc(k.student.name)}</h4>
-        <div class="small muted">أ/ ${esc(k.teacher.name)}${k.teacher.subject ? ' — ' + esc(k.teacher.subject) : ''}</div>
-        <div class="stats"><span class="badge">حضور ${pct(k.attendance.rate)}</span>
-          ${k.grades ? `<span class="badge">امتحانات ${pct(k.grades.examAvg)}</span>` : ''}
-          ${k.payments.paidThisMonth ? '<span class="badge ok">دفع الشهر</span>' : '<span class="badge bad">لسه مدفعش</span>'}</div>
+        ${avatar(k.student.name, 52)}
+        <div class="info"><h4>${esc(k.student.name)}</h4>
+          <div class="small muted">${esc(k.teacher.subject || '')}${k.teacher.subject ? ' · ' : ''}أ/ ${esc(k.teacher.name)}</div>
+          <div style="margin-top:6px">${k.payments.paidThisMonth ? '<span class="badge ok">دفع الشهر</span>' : '<span class="badge bad">لسه مدفعش</span>'}</div></div>
+        <div class="rings"><div>${ring(k.attendance.rate, 50, toneFor(k.attendance.rate))}<div>حضور</div></div>
+          ${k.grades ? `<div>${ring(k.grades.examAvg, 50, 'var(--ai)')}<div>امتحانات</div></div>` : ''}</div>
       </div>`).join('')}</div>
     ${anyAi ? aiBox() : ''}
     <div id="detail">${detail(d)}</div>`;
@@ -79,49 +115,48 @@ function render() {
 
 function detail(d) {
   const a = d.attendance, g = d.grades;
-  const pays = `<table>${d.payments.list.map(p => `<tr><td>${p.date}</td><td>شهر ${p.month}</td><td>${money(p.amount)}</td></tr>`).join('') || '<tr><td class="empty">مفيش</td></tr>'}</table>`;
+  const pays = `<div class="table-wrap"><table>${d.payments.list.map(p => `<tr><td>${p.date}</td><td>شهر ${p.month}</td><td><b>${money(p.amount)}</b></td></tr>`).join('') || `<tr><td>${''}<div class="empty">مفيش مدفوعات لسه</div></td></tr>`}</table></div>`;
   return `
-    <div class="card" style="margin-bottom:14px"><h2 style="margin:0">${esc(d.student.name)}</h2>
-      <div class="muted">مع أ/ ${esc(d.teacher.name)} ${d.teacher.subject ? '— ' + esc(d.teacher.subject) : ''} · ${esc(d.group?.name || '')} ${d.group?.schedule ? '(' + esc(d.group.schedule) + ')' : ''}</div></div>
+    <div class="sec-h"><h3 style="margin:0;display:flex;gap:10px;align-items:center">${avatar(d.student.name, 36)} تفاصيل ${esc(d.student.name)}</h3>
+      <span class="badge">${ic('calendar', 13)} ${esc(d.group?.name || '')} ${d.group?.schedule ? '· ' + esc(d.group.schedule) : ''}</span></div>
     <div class="grid g4">
-      <div class="card kpi"><div class="l">نسبة الحضور</div><div class="v">${pct(a.rate)}</div><div class="small muted">${a.absent} غياب من ${a.total} حصة</div></div>
-      ${g ? `<div class="card kpi"><div class="l">متوسط الامتحانات</div><div class="v">${pct(g.examAvg)}</div></div>
-      <div class="card kpi"><div class="l">متوسط التسميع</div><div class="v">${pct(g.recitationAvg)}</div></div>` : ''}
-      <div class="card kpi"><div class="l">اشتراك الشهر</div><div class="v" style="font-size:20px">${d.payments.paidThisMonth ? '<span class="badge ok">مدفوع</span>' : '<span class="badge bad">لسه</span>'}</div></div>
+      ${kpi('checkCircle', 'نسبة الحضور', pct(a.rate), `${a.absent} غياب من ${a.total} حصة`, a.rate === null ? '' : a.rate >= 75 ? 'tone-ok' : a.rate >= 50 ? 'tone-warn' : 'tone-bad')}
+      ${g ? kpi('clipboard', 'متوسط الامتحانات', pct(g.examAvg), '', 'tone-ai') + kpi('book', 'متوسط التسميع', pct(g.recitationAvg), '', 'tone-teal') : ''}
+      ${kpi('wallet', 'اشتراك الشهر', d.payments.paidThisMonth ? 'مدفوع' : 'لسه', `إجمالي ${money(d.payments.total)}`, d.payments.paidThisMonth ? 'tone-ok' : 'tone-bad')}
     </div>
-    <div class="grid g2" style="margin-top:14px">
-      <div class="card"><h4>الحضور</h4><div class="chart-box"><canvas id="cA"></canvas></div></div>
-      ${g ? '<div class="card"><h4>الدرجات عبر الوقت</h4><div class="chart-box"><canvas id="cG"></canvas></div></div>' : `<div class="card"><h4>المدفوعات</h4>${pays}</div>`}
+    <div class="grid g2 mt">
+      <div class="card"><h4>${ic('checkCircle', 18)} الحضور</h4><div class="chart-box"><canvas id="cA"></canvas></div></div>
+      ${g ? `<div class="card"><h4>${ic('trend', 18)} الدرجات عبر الوقت</h4><div class="chart-box"><canvas id="cG"></canvas></div></div>` : `<div class="card"><h4>${ic('wallet', 18)} المدفوعات</h4>${pays}</div>`}
     </div>
-    <div class="grid g2" style="margin-top:14px">
-      <div class="card"><h4>آخر الحصص</h4><table>${a.list.slice(-15).reverse().map(x => `<tr><td>${x.date}</td><td>${attBadge(x.status)}</td></tr>`).join('') || '<tr><td class="empty">مفيش</td></tr>'}</table></div>
-      ${g ? `<div class="card"><h4>الدرجات</h4><table>${g.list.slice().reverse().map(x => `<tr><td>${x.date}</td><td>${x.type === 'exam' ? 'امتحان' : 'تسميع'}: ${esc(x.title)}</td><td>${x.score}/${x.max}</td><td>${pctBadge(x.pct)}</td></tr>`).join('') || '<tr><td class="empty">مفيش</td></tr>'}</table></div>` : ''}
+    <div class="grid g2 mt">
+      <div class="card"><h4>${ic('calendar', 18)} آخر الحصص</h4><div class="table-wrap"><table>${a.list.slice(-12).reverse().map(x => `<tr><td>${new Date(x.date).toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'short' })}</td><td>${attBadge(x.status)}</td></tr>`).join('') || '<tr><td><div class="empty">مفيش حصص لسه</div></td></tr>'}</table></div></div>
+      ${g ? `<div class="card"><h4>${ic('clipboard', 18)} الدرجات</h4><div class="table-wrap"><table>${g.list.slice().reverse().map(x => `<tr><td>${x.date}</td><td>${x.type === 'exam' ? 'امتحان' : 'تسميع'}: ${esc(x.title)}</td><td><b>${x.score}/${x.max}</b></td><td>${pctBadge(x.pct)}</td></tr>`).join('') || '<tr><td><div class="empty">مفيش درجات لسه</div></td></tr>'}</table></div></div>` : ''}
     </div>
-    ${g ? `<div class="card" style="margin-top:14px"><h4>المدفوعات</h4>${pays}</div>` : ''}`;
+    ${g ? `<div class="card mt"><h4>${ic('wallet', 18)} المدفوعات</h4>${pays}</div>` : ''}`;
 }
 
 function drawCharts(d) {
   const a = d.attendance, g = d.grades;
-  charts.push(new Chart(document.getElementById('cA'), { type: 'doughnut', options: { maintainAspectRatio: false },
-    data: { labels: ['حاضر', 'متأخر', 'غايب'], datasets: [{ data: [a.present, a.late, a.absent], backgroundColor: ['#16a34a', '#d97706', '#dc2626'] }] } }));
+  charts.push(new Chart(document.getElementById('cA'), { type: 'doughnut', options: { maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle' } } } },
+    data: { labels: ['حاضر', 'متأخر', 'غايب'], datasets: [{ data: [a.present, a.late, a.absent], backgroundColor: ['#12a150', '#f0a020', '#e0393e'], borderWidth: 0, spacing: 3, borderRadius: 6 }] } }));
   if (g) {
     const labels = [...new Set(g.list.map(x => x.date))].sort();
     const ser = t => labels.map(dt => g.list.find(x => x.date === dt && x.type === t)?.pct ?? null);
-    charts.push(new Chart(document.getElementById('cG'), { type: 'line', options: { maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } },
-      data: { labels, datasets: [{ label: 'امتحانات %', data: ser('exam'), borderColor: '#0f766e', spanGaps: true, tension: .3 },
-        { label: 'تسميع %', data: ser('recitation'), borderColor: '#6d28d9', spanGaps: true, tension: .3 }] } }));
+    charts.push(new Chart(document.getElementById('cG'), { type: 'line', options: { maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } }, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle' } } } },
+      data: { labels, datasets: [{ label: 'امتحانات %', data: ser('exam'), borderColor: '#5b4bff', backgroundColor: 'rgba(91,75,255,.12)', fill: true, spanGaps: true, tension: .35, pointRadius: 4 },
+        { label: 'تسميع %', data: ser('recitation'), borderColor: '#22c5a9', spanGaps: true, tension: .35, pointRadius: 4 }] } }));
   }
 }
 
 function aiBox() {
   const aiKids = KIDS.filter(k => k.ai);
-  return `<div class="card" style="margin-bottom:14px"><h3>🤖 مساعدك عشان تفهم ولادك وتطورهم</h3>
-    <div class="field" style="max-width:320px"><label>اسأل عن</label><select id="aiWho">
-      ${aiKids.length > 1 ? '<option value="">كل ولادي</option>' : ''}
+  return `<div class="card ai-card" style="margin-bottom:18px">
+    <div class="sec-h" style="flex-wrap:wrap;gap:10px"><h3 style="margin:0;display:flex;gap:10px;align-items:center;color:var(--ai)">${ic('sparkles', 22)} مساعدك عشان تفهم ولادك وتطورهم</h3>
+    <select id="aiWho" style="max-width:220px">${aiKids.length > 1 ? '<option value="">كل ولادي</option>' : ''}
       ${aiKids.map(k => `<option value="${k.id}" ${aiKids.length === 1 || k.id === current ? 'selected' : ''}>${esc(k.student.name)}</option>`).join('')}</select></div>
     <div class="chips">${['حلل مستواه وقولي أطوره إزاي', 'إزاي أنظم وقت المذاكرة؟', 'ليه ممكن يكون بيغيب؟', 'أشجعه إزاي من غير ضغط؟'].map(q => `<button class="chip">${q}</button>`).join('')}</div>
-    <div class="chat" style="height:auto"><div class="msgs" id="msgs" style="max-height:420px"></div>
-    <form id="fq"><input id="q" placeholder="اسأل عن ولادك..." autocomplete="off"><button class="btn accent">إرسال</button></form></div></div>`;
+    <div class="chat" style="height:auto"><div class="msgs" id="msgs" style="max-height:440px"></div>
+    <form id="fq"><input id="q" placeholder="اسأل عن ولادك…" autocomplete="off"><button class="btn accent">${ic('send', 16)}</button></form></div></div>`;
 }
 
 function wireAi() {
@@ -133,11 +168,11 @@ function wireAi() {
   const send = async q => {
     if (!q.trim()) return;
     const k = key(), h = (chatHistory[k] ||= []);
-    add('user', q); const w = add('assistant', '... بيفكر');
+    add('user', q); const w = add('assistant', ''); w.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
     try {
       const r = await api('/parent/ai', { method: 'POST', body: { message: q, history: h, studentId: who.value } });
       w.innerHTML = md(r.reply); h.push({ role: 'user', text: q }, { role: 'assistant', text: r.reply });
-    } catch (e) { w.innerHTML = '⚠️ ' + esc(e.message); }
+    } catch (e) { w.innerHTML = ic('alert', 16) + ' ' + esc(e.message); }
   };
   document.querySelectorAll('.chip').forEach(c => c.onclick = () => send(c.textContent));
   document.getElementById('fq').onsubmit = e => { e.preventDefault(); const q = document.getElementById('q'); send(q.value); q.value = ''; };
