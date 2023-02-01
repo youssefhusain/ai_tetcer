@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حصّة — منصة المدرس والسكرتارية وولي الأمر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  .nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; max-width: 1180px; margin: auto; }
+  .nav .logo { font-size: 26px; font-weight: 800; } .nav .logo span { color: var(--brand-2); }
+  .nav .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hero { max-width: 1180px; margin: auto; padding: 40px 24px 30px; text-align: center; }
+  .hero h1 { font-size: clamp(28px, 5vw, 46px); }
+  .hero h1 em { font-style: normal; color: var(--brand); }
+  .hero p { font-size: 18px; max-width: 720px; margin: 0 auto 22px; }
+  .wrap { max-width: 1180px; margin: auto; padding: 20px 24px; }
+  .roles .card h3 { display: flex; gap: 8px; align-items: center; }
+  .roles ul { margin: 0; padding-inline-start: 18px; color: var(--muted); }
+  .toggle { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 4px; margin: 0 auto 18px; }
+  .toggle button { border: 0; background: none; padding: 6px 18px; border-radius: 99px; font: inherit; font-weight: 700; cursor: pointer; color: var(--muted); }
+  .toggle button.on { background: var(--brand); color: #fff; }
+  .plan { display: flex; flex-direction: column; position: relative; }
+  .plan.featured { border: 2px solid var(--accent); }
+  .plan .ribbon { position: absolute; top: -12px; left: 16px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 800; padding: 2px 12px; border-radius: 99px; }
+  .plan .price { font-size: 34px; font-weight: 800; }
+  .plan .price small { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .plan ul { list-style: none; padding: 0; margin: 12px 0 16px; flex: 1; }
+  .plan li { padding: 3px 0; } .plan li.no { color: #b0b6c4; text-decoration: line-through; }
+  .plan .btns { display: grid; gap: 8px; }
+  .steps { counter-reset: s; } .steps .card { position: relative; padding-top: 30px; }
+  .steps .card::before { counter-increment: s; content: counter(s); position: absolute; top: -14px; right: 18px; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 800; }
+  footer { text-align: center; padding: 30px; color: var(--muted); }
+  .trial { background: var(--accent-soft); color: var(--accent); border-radius: 12px; padding: 10px 16px; display: inline-block; font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="logo">حصّ<span>ة</span></div>
+  <div class="links">
+    <a class="btn ghost sm" href="/parent.html">بوابة ولي الأمر</a>
+    <button class="btn sm" onclick="openLogin()">تسجيل الدخول</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>منصة واحدة بتربط <em>المدرس</em> و<em>السكرتارية</em> و<em>ولي الأمر</em></h1>
+  <p class="muted">حضور وغياب، مدفوعات ومصاريف، امتحانات وتسميع — كله في داشبورد واحد برسومات واضحة، ومساعد ذكاء اصطناعي يحلل كل طالب ويساعد ولي الأمر يفهم ابنه ويطوره.</p>
+  <div class="trial">🎁 أي حساب بياخد أول شهر مجاناً في أي باقة</div>
+  <div style="margin-top:20px"><a class="btn" href="#pricing">شوف الباقات</a></div>
+</section>
+
+<section class="wrap roles">
+  <div class="grid g3">
+    <div class="card"><h3>👨‍🏫 المدرس — محور المنصة</h3><ul>
+      <li>داشبورد خاص بيه برسومات للحضور والفلوس</li><li>يختار أي مجموعة ويشوف كل تفاصيلها</li>
+      <li>ملف كامل لكل طالب ومين محتاج متابعة</li><li>مساعد AI يسأله عن أي طالب أو أي حاجة</li></ul></div>
+    <div class="card"><h3>🗂️ السكرتارية</h3><ul>
+      <li>إضافة الطلاب والمجموعات</li><li>تسجيل الحضور والغياب</li>
+      <li>المدفوعات والمصاريف</li><li>درجات الامتحانات والتسميع</li></ul></div>
+    <div class="card"><h3>👪 ولي الأمر</h3><ul>
+      <li>يدخل بكود ابنه + رقم موبايله</li><li>يشوف بيانات ابنه هو بس</li>
+      <li>حضوره ودرجاته ومدفوعاته برسومات</li><li>مساعد AI يفهّمه ابنه وإزاي يطوره</li></ul></div>
+  </div>
+</section>
+
+<section class="wrap" id="pricing" style="text-align:center">
+  <h2>الباقات والأسعار</h2>
+  <p class="muted">النظام البسيط = المدرس بيقوم بدور التدريس ودور السكرتارية بنفسه</p>
+  <div class="toggle"><button class="on" data-b="m">شهري</button><button data-b="y">سنوي (شهرين هدية)</button></div>
+  <div class="grid g3" id="plans" style="text-align:right"></div>
+</section>
+
+<section class="wrap">
+  <h2 style="text-align:center">الاشتراك بيتم إزاي؟</h2>
+  <div class="grid g4 steps" style="margin-top:24px">
+    <div class="card"><b>اختار الباقة</b><p class="muted small">ودوس "اشترك عن طريق واتساب"</p></div>
+    <div class="card"><b>حوّل المبلغ</b><p class="muted small">على واتساب 01551491614 وهنتابع معاك</p></div>
+    <div class="card"><b>استلم كود التفعيل</b><p class="muted small">كود واحد بيتستخدم مرة واحدة بس</p></div>
+    <div class="card"><b>أنشئ حسابك</b><p class="muted small">بالكود + شهر مجاني هدية فوق مدة الاشتراك</p></div>
+  </div>
+</section>
+
+<footer>حصّة © 2026 — للتواصل واتساب <a href="https://wa.me/201551491614">01551491614</a></footer>
+
+<script src="/js/common.js"></script>
+<script>
+let PLANS = [], WA = '', TRIAL = 30, billing = 'm';
+const featureList = p => [
+  [true, p.maxStudents ? `حتى ${p.maxStudents} طالب` : 'عدد طلاب غير محدود'],
+  [true, 'داشبورد المدرس + رسومات'],
+  [true, 'حضور وغياب، مدفوعات، مصاريف، امتحانات وتسميع'],
+  [!!p.secretaries, p.secretaries ? `حسابات سكرتارية (${p.secretaries})` : 'حسابات سكرتارية'],
+  [!!p.parents, p.parents === 'basic' ? 'بوابة ولي الأمر (حضور ومدفوعات)' : 'بوابة ولي الأمر ومتابعة كاملة للطلاب'],
+  [!!p.ai, p.ai === 'teacher' ? 'مساعد AI للمدرس يحلل كل طالب' : 'تحليل AI لكل طالب + مساعد لولي الأمر'],
+];
+
+function renderPlans() {
+  document.getElementById('plans').innerHTML = PLANS.map(p => {
+    const price = billing === 'm' ? p.price : p.annualPrice;
+    return `<div class="card plan ${p.featured ? 'featured' : ''}">
+      ${p.featured ? '<span class="ribbon">الأقوى</span>' : ''}
+      <h3>${esc(p.name)}</h3><p class="muted small" style="min-height:42px">${esc(p.tagline)}</p>
+      <div class="price">${price.toLocaleString('ar-EG')} <small>ج.م / ${billing === 'm' ? 'شهر' : 'سنة'}</small></div>
+      ${billing === 'y' ? `<div class="small muted">بدل ${(p.price * 12).toLocaleString('ar-EG')} ج.م</div>` : ''}
+      <ul>${featureList(p).map(([y, t]) => `<li class="${y ? '' : 'no'}">${y ? '✔️' : '✖️'} ${t}</li>`).join('')}</ul>
+      <div class="btns">
+        <a class="btn wa" target="_blank" rel="noopener" href="${waLink(WA, `السلام عليكم، عايز أشترك في باقة "${p.name}" (${billing === 'm' ? p.price + ' ج.م شهرياً' : p.annualPrice + ' ج.م سنوياً'}) في منصة حصّة`)}">اشترك عن طريق واتساب</a>
+        <button class="btn soft" onclick="openSignup('${p.key}')">عندي كود / جرّب شهر مجاني</button>
+      </div></div>`;
+  }).join('');
+}
+
+document.querySelectorAll('.toggle button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.toggle button').forEach(x => x.classList.toggle('on', x === b));
+  billing = b.dataset.b; renderPlans();
+});
+
+function openSignup(planKey) {
+  modal('إنشاء حساب مدرس', `
+    <form>
+      <div class="field"><label>الباقة</label><select name="plan">${PLANS.map(p => `<option value="${p.key}" ${p.key === planKey ? 'selected' : ''}>${esc(p.name)} — ${p.price} ج.م</option>`).join('')}</select></div>
+      <div class="field"><label>الاسم</label><input name="name" required></div>
+      <div class="row"><div class="field"><label>رقم الموبايل</label><input name="phone" inputmode="tel" required></div>
+      <div class="field"><label>المادة</label><input name="subject" placeholder="مثلاً: فيزياء"></div></div>
+      <div class="field"><label>الباسورد</label><input name="password" type="password" minlength="6" required></div>
+      <div class="field"><label>كود التفعيل (اللي استلمته على الواتساب)</label><input name="code" placeholder="سيبه فاضي لو عايز تجرب الشهر المجاني الأول"></div>
+      <p class="small muted">🎁 أول شهر مجاني لأي حساب — ولو معاك كود بيتضاف الشهر المجاني فوق مدة الاشتراك.</p>
+      <button class="btn" style="width:100%">إنشاء الحساب</button>
+    </form>`, (m) => {
+    const f = m.querySelector('form');
+    f.onsubmit = e => { e.preventDefault(); withBusy(f.querySelector('button'), async () => {
+      const r = await api('/register', { method: 'POST', body: formData(f) });
+      setToken(r.token); location.href = '/app.html';
+    }); };
+  });
+}
+
+function openLogin() {
+  modal('تسجيل الدخول (مدرس / سكرتارية)', `
+    <form>
+      <div class="field"><label>رقم الموبايل</label><input name="phone" inputmode="tel" required></div>
+      <div class="field"><label>الباسورد</label><input name="password" type="password" required></div>
+      <button class="btn" style="width:100%">دخول</button>
+      <p class="small muted" style="text-align:center;margin-top:10px">ولي أمر؟ <a href="/parent.html">ادخل من هنا</a></p>
+    </form>`, (m) => {
+    const f = m.querySelector('form');
+    f.onsubmit = e => { e.preventDefault(); withBusy(f.querySelector('button'), async () => {
+      const r = await api('/login', { method: 'POST', body: formData(f) });
+      setToken(r.token); location.href = '/app.html';
+    }); };
+  });
+}
+
+api('/plans').then(d => { PLANS = d.plans; WA = d.whatsapp; TRIAL = d.trialDays; renderPlans(); });
+if (location.hash === '#login') openLogin();
+</script>
+</body>
+</html>
